@@ -58,7 +58,7 @@ async function check(q) {
     if (list) {
       checked.push('pump.fun');
       const hit = list.find(c => foldT(c.symbol) === t && (+c.usd_market_cap >= 15000 || c.complete));
-      if (hit) return { ok: true, match: { ticker: String(hit.symbol).toUpperCase(), name: hit.name, where: 'pump', by: 'ticker', mint: hit.mint }, checked };
+      if (hit) return { ok: true, match: { ticker: String(hit.symbol).trim().toUpperCase(), name: String(hit.name || '').trim(), where: 'pump', by: 'ticker', mint: hit.mint }, checked };
     }
   }
   if (!checked.length) return { ok: false, error: 'Neither AURO nor pump.fun answered.' };
