@@ -8,14 +8,14 @@
 <meta property="og:image" content="https://auro-lake.vercel.app/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://auro-lake.vercel.app/img/og.jpg">
-<link rel="icon" href="/favicon.ico?v=14" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/img/fav-16.png?v=14">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/fav-32.png?v=14">
-<link rel="icon" type="image/png" sizes="64x64" href="/img/fav-64.png?v=14">
-<link rel="apple-touch-icon" href="/img/fav-180.png?v=14">
+<link rel="icon" href="/favicon.ico?v=18" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/fav-16.png?v=18">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/fav-32.png?v=18">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/fav-64.png?v=18">
+<link rel="apple-touch-icon" href="/img/fav-180.png?v=18">
 <link rel="preload" href="/fonts/jersey.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/auro.css?v=14">
+<link rel="stylesheet" href="/css/auro.css?v=18">
 
 <title>AURO</title>
 <meta name="description" content="The launchpad that pays every hour. Launch on pump.fun at block 0. Earn as a developer and as a trader, with anti-vamp and block 0 protection.">
@@ -37,7 +37,7 @@
 </div>
 <canvas id="dust" aria-hidden="true"></canvas>
 <header class="nav" id="nav">
-  <a class="brand" href="/" aria-label="AURO home"><img src="/img/fav-64.png?v=14" alt="" width="26" height="26"><span>AURO</span></a>
+  <a class="brand" href="/" aria-label="AURO home"><img src="/img/fav-64.png?v=18" alt="" width="26" height="26"><span>AURO</span></a>
   <nav class="links" aria-label="Main">
     <a href="/#block0">Block 0</a><a href="/#hour">Every hour</a><a href="/#earn">Earn</a><a href="/#vamp">Anti-vamp</a><a href="/#compare">Compare</a><a href="/app">Coins</a><a href="/docs">Docs</a>
   </nav>
@@ -70,11 +70,24 @@
     </div>
   </section>
 
-  <div class="marq" aria-hidden="true"><div class="mq" id="mq"></div><div class="mq rev" id="mq2"></div></div>
+  <div class="tapes" aria-hidden="true"><div class="tape a"><div class="mq" id="mq"></div></div><div class="tape b"><div class="mq rev" id="mq2"></div></div></div>
+
+  <section class="story" id="story" aria-label="One hour on AURO">
+    <div class="stick">
+      <div class="scv"><canvas id="storyCv" aria-hidden="true"></canvas></div>
+      <div class="steps">
+        <div class="st on"><span class="stn">:00</span><h3>You launch at <em>block 0.</em></h3><p>Your coin and your buy, in one transaction. Nobody is in before you.</p></div>
+        <div class="st"><span class="stn">:20</span><h3>Every trade <em>fills the pot.</em></h3><p>Each buy and sell pays the creator fee into your coin's vault.</p></div>
+        <div class="st"><span class="stn">:59</span><h3>The hour <em>comes round.</em></h3><p>Snipers and dev-funded wallets are left out. Everyone else is counted.</p></div>
+        <div class="st"><span class="stn">:00</span><h3>Everyone <em>gets paid.</em></h3><p>70% to holders, 20% to the dev, 10% to $AURO. Then the next hour starts.</p></div>
+        <div class="sbar" aria-hidden="true"><i id="sBar"></i></div>
+      </div>
+    </div>
+  </section>
 
   <section class="sec" id="block0">
     <div class="wrap">
-      <header class="shead">
+      <header class="shead"><span class="stk au" style="--rot:-7deg" aria-hidden="true">FIRST BUY IS YOURS</span>
         <div><div class="sh rv"><span class="no">01</span><span class="eb">Block 0</span></div><h2 class="rv">The dev buys <em>first.</em></h2></div>
         <p class="lede rv">Your coin and your buy go out in one transaction, so nobody gets in ahead of you. Wallets that land in block 0 beside you, or that you funded, are marked and never paid from the pot.</p>
       </header>
@@ -105,7 +118,7 @@
 
   <section class="sec band" id="hour">
     <div class="wrap">
-      <header class="shead">
+      <header class="shead"><span class="stk iv" style="--rot:6deg" aria-hidden="true">PAID HOURLY</span>
         <div><div class="sh rv"><span class="no">02</span><span class="eb">Every hour</span></div><h2 class="rv">The pot splits <em>on the hour.</em></h2></div>
         <p class="lede rv">Every trade pays its creator fee into the coin's pot. At :00 UTC the pot splits and every share is ready to claim. It keeps paying after the coin graduates to PumpSwap.</p>
       </header>
@@ -120,14 +133,26 @@
       <div class="today">
         <h3 class="ph rv"><span>Today, live</span><em>24 paydays</em></h3>
         <div class="dayg rv" id="dayG" aria-label="Today's 24 payouts"></div>
-        <div class="daynums rv"><div><b data-count="24">24</b><span>payouts a day</span></div><div><b data-count="168">168</b><span>a week</span></div><div><b data-count="8760">8,760</b><span>a year</span></div><div><b id="dayLeft">--</b><span>left today</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="payday" id="payday" aria-label="24 paydays a day">
+    <div class="pdots" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="pdk">Every coin, every hour</p>
+      <div class="pdn">
+        <div><b class="slot" data-to="24">24</b><span>paydays a day</span></div>
+        <div><b class="slot" data-to="168">168</b><span>a week</span></div>
+        <div><b class="slot" data-to="8760">8760</b><span>a year</span></div>
+        <div><b id="dayLeft">--</b><span>left today</span></div>
       </div>
     </div>
   </section>
 
   <section class="sec" id="earn">
     <div class="wrap">
-      <header class="shead">
+      <header class="shead"><span class="stk au" style="--rot:-5deg" aria-hidden="true">DEV ON PAYROLL</span>
         <div><div class="sh rv"><span class="no">03</span><span class="eb">Earn</span></div><h2 class="rv">Earn as a developer. <em>Earn as a trader.</em></h2></div>
         <p class="lede rv">Two ways in, both paid every hour. Move the sliders: the numbers are worked out from the coin's volume and its creator fee.</p>
       </header>
@@ -156,7 +181,7 @@
 
   <section class="sec band" id="vamp">
     <div class="wrap">
-      <header class="shead">
+      <header class="shead"><span class="stk red" style="--rot:7deg" aria-hidden="true">NO COPIES</span>
         <div><div class="sh rv"><span class="no">04</span><span class="eb">Anti-vamp</span></div><h2 class="rv">No <em>copies.</em></h2></div>
         <p class="lede rv">A vamp copies a coin that's already running, with the same ticker, name or picture, to drain its buyers. AURO checks every launch before you sign and refuses copies.</p>
       </header>
@@ -174,7 +199,7 @@
 
   <section class="sec" id="compare">
     <div class="wrap">
-      <header class="shead">
+      <header class="shead"><span class="stk iv" style="--rot:-6deg" aria-hidden="true">SAME PUMP.FUN</span>
         <div><div class="sh rv"><span class="no">05</span><span class="eb">Compare</span></div><h2 class="rv">A normal launch, <em>and AURO.</em></h2></div>
         <p class="lede rv">Same pump.fun underneath. Different rules on top.</p>
       </header>
@@ -193,7 +218,7 @@
 
   <section class="sec band" id="proof">
     <div class="wrap">
-      <header class="shead">
+      <header class="shead"><span class="stk au" style="--rot:5deg" aria-hidden="true">ON-CHAIN</span>
         <div><div class="sh rv"><span class="no">06</span><span class="eb">Proof</span></div><h2 class="rv">Every hour leaves <em>a payslip.</em></h2></div>
         <p class="lede rv">Each payout writes a memo on Solana for every coin. Every vault is a public wallet, and every claim is a transfer anyone can trace.</p>
       </header>
@@ -223,7 +248,7 @@
 
   <section class="sec" id="live">
     <div class="wrap">
-      <header class="shead">
+      <header class="shead"><span class="stk red" style="--rot:-8deg" aria-hidden="true">LIVE</span>
         <div><div class="sh rv"><span class="no">07</span><span class="eb">Live</span></div><h2 class="rv">On AURO <em>now.</em></h2></div>
         <div class="mini rv"><div class="minihost" id="miniRing" aria-hidden="true"><canvas></canvas></div><div><b data-cd>--:--</b><span>until the pots split</span></div></div>
       </header>
@@ -249,6 +274,6 @@
   </div>
 </div>
 
-<script type="module" src="/js/home.js?v=14"></script>
+<script type="module" src="/js/home.js?v=18"></script>
 </body>
 </html>
