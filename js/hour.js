@@ -10,7 +10,7 @@ const FR = 36, COLS = 6, CELL = 300;
 export function hourCoin(host, o = {}) {
   const cv = host.querySelector('canvas'); if (!cv) return null;
   const opt = Object.assign({ coin: 1, labels: true, glints: true, scale: 1.2, intro: false, orbit: 0 }, o);
-  let orbA = 0;
+  let orbA = 0, landed = false;
   const parts = []; let speed = 1, phase = 0, lastT = 0, vis = true, glints = [], born = 0;
   const burst = (n = 46) => {
     for (let i = 0; i < n; i++) {
@@ -30,7 +30,7 @@ export function hourCoin(host, o = {}) {
     const S = Math.min(w, h) / opt.scale, cx = w / 2, cy = h / 2;
     const ms = now() % 3600000, min = Math.floor(ms / 60000), sec = (ms % 60000) / 1000;
     if (!born) born = T; const ik = opt.intro && !reduced ? Math.min(1, (T - born) / 1500) : 1;   // the marks sweep in on arrival
-    const drop = opt.intro && !reduced ? Math.min(1, Math.max(0, (T - born - 250) / 900)) : 1;
+    const drop = opt.intro && !reduced && !landed ? Math.min(1, Math.max(0, (T - born - 250) / 900)) : 1;
     const ro = S * .47, px = Math.max(2, Math.round(S * .0135));
     // sixty marks: each a short column of pixel squares
     for (let m = 0; m < 60; m++) {
@@ -61,12 +61,13 @@ export function hourCoin(host, o = {}) {
     speed += (1 - speed) * Math.min(1, dt * 1.4); phase += dt * 12 * speed;
     // coins on a tilted orbit: the far half is drawn before the big coin, the near half after
     orbA += dt * .55;
+    const okk = landed ? 1 - Math.pow(1 - Math.min(1, (T - born) / 1100), 3) : 1;   // handed over from the way in: the orbit comes in after the coin
     const orbit = front => { if (!opt.orbit) return; for (let i = 0; i < opt.orbit; i++) {
       const a = orbA + i / opt.orbit * Math.PI * 2, dz = Math.sin(a); if ((dz >= 0) !== front) continue;
       const im = bits[i % 3]; if (!im.complete || !im.naturalWidth) continue;
       const k = .62 + .38 * (dz + 1) / 2, rx = S * .6, ry = S * .17, tl = -.32, ox = Math.cos(a) * rx, oy = dz * ry;
-      const x = cx + ox * Math.cos(tl) - oy * Math.sin(tl), y = cy + ox * Math.sin(tl) + oy * Math.cos(tl), sz = S * .085 * k * Math.min(1, drop * 1.4);
-      c.globalAlpha = (.45 + .55 * (dz + 1) / 2) * Math.min(1, drop * 2); c.save(); c.translate(x, y); c.rotate(a * .6);
+      const x = cx + ox * Math.cos(tl) - oy * Math.sin(tl), y = cy + ox * Math.sin(tl) + oy * Math.cos(tl), sz = S * .085 * k * Math.min(1, drop * 1.4) * okk;
+      c.globalAlpha = (.45 + .55 * (dz + 1) / 2) * Math.min(1, drop * 2) * okk; c.save(); c.translate(x, y); c.rotate(a * .6);
       c.drawImage(im, -sz / 2, -sz / 2 * im.naturalHeight / im.naturalWidth, sz, sz * im.naturalHeight / im.naturalWidth); c.restore(); c.globalAlpha = 1; } };
     orbit(false);
     if (opt.coin && sheet.complete && sheet.naturalWidth) {
@@ -89,5 +90,5 @@ export function hourCoin(host, o = {}) {
     }
   }
   requestAnimationFrame(draw);
-  return { burst, restart() { born = 0; } };
+  return { burst, restart(handed) { born = 0; landed = !!handed; phase = 0; speed = 1; } };
 }

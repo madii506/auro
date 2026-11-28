@@ -6,7 +6,7 @@ import { hourCoin } from './hour.js';
 import { gate } from './gate.js';
 boot();
 const heroCoin = hourCoin($('#hourCoin'), { intro: true, orbit: 7 });
-gate(() => { heroCoin && heroCoin.restart(); dispatchEvent(new Event('auro:enter')); });
+gate(() => { heroCoin && heroCoin.restart(true); dispatchEvent(new Event('auro:enter')); });
 const mini = $('#miniRing'); if (mini) hourCoin(mini, { coin: .9, labels: false, glints: false, scale: 1.05 });
 
 // ---------- the rules, running ----------
