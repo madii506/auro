@@ -77,5 +77,5 @@ export function hourCoin(host, o = {}) {
     }
   }
   requestAnimationFrame(draw);
-  return { burst };
+  return { burst, restart() { born = 0; } };
 }

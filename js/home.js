@@ -3,8 +3,10 @@ import { $, $$, esc, fit, reduced, whileVisible } from './util.js';
 import { boot, api, solPrice, now } from './core.js';
 import { hourCoin } from './hour.js';
 
+import { gate } from './gate.js';
 boot();
-hourCoin($('#hourCoin'), { intro: true });
+const heroCoin = hourCoin($('#hourCoin'), { intro: true });
+gate(() => { heroCoin && heroCoin.restart(); dispatchEvent(new Event('auro:enter')); });
 const mini = $('#miniRing'); if (mini) hourCoin(mini, { coin: .9, labels: false, glints: false, scale: 1.05 });
 
 // ---------- the rules, running ----------
@@ -52,7 +54,7 @@ function looping(el, fn) {
   const st = $('#roll');
   if (st) {
     const rows = $('.rows', st), line = $('.scanline', st);
-    const R = [['block 0, first', 'DEV', 'au', 1], ['block 0', 'SNIPER', 'red', 0], ['block 0', 'SNIPER', 'red', 0], ['block 2', 'DEV-FUNDED', 'red', 0], ['block 6', 'HOLDER', 'ghost', .62], ['block 19', 'HOLDER', 'ghost', .34], ['block 41', 'HOLDER', 'ghost', .85]];
+    const R = [['block 0', 'DEV', 'au', 1], ['block 0', 'SNIPER', 'red', 0], ['block 0', 'SNIPER', 'red', 0], ['block 2', 'DEV-FUNDED', 'red', 0], ['block 6', 'HOLDER', 'ghost', .62], ['block 19', 'HOLDER', 'ghost', .34], ['block 41', 'HOLDER', 'ghost', .85]];
     looping(st, async () => {
       rows.innerHTML = R.map(([when, tag, cls, pay]) => `<div class="rr${pay ? '' : ' cut'}"><code>${fakeAddr()}</code><span class="when">${when}</span><span><span class="tag ${cls}">${tag}</span></span><span class="pay"><span class="bar"><i></i></span><b>${pay ? 'PAID' : '0'}</b></span></div>`).join('');
       const rr = $$('.rr', rows); line.style.opacity = 1;
