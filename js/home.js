@@ -351,3 +351,41 @@ $$('#cmp .cr').forEach((r, i) => r.style.setProperty('--r', i));
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); addEventListener('resize', upd); upd();
   }
 }
+
+// =================== round 4: more motion ===================
+// the second marquee row runs the other way
+{ const a = $('#mq'), b = $('#mq2'); if (a && b) b.innerHTML = a.innerHTML; }
+
+// gold dust falls from the pointer
+if (!reduced && matchMedia('(pointer:fine)').matches) {
+  const cv = document.createElement('canvas'); cv.id = 'trail'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+  const c = cv.getContext('2d'); let w = 0, h = 0, d = 1, P = [], lx = null, ly = null, run = false;
+  const size = () => { d = Math.min(1.5, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  size(); addEventListener('resize', size);
+  addEventListener('pointermove', e => {
+    if (lx != null) { const dist = Math.hypot(e.clientX - lx, e.clientY - ly), n = Math.min(4, Math.floor(dist / 9)); for (let i = 0; i < n; i++) P.push({ x: e.clientX + (Math.random() - .5) * 6, y: e.clientY + (Math.random() - .5) * 6, vx: (Math.random() - .5) * 30, vy: -10 - Math.random() * 30, t: 0, life: .6 + Math.random() * .6, s: Math.random() < .25 ? 3 : 2 }); }
+    lx = e.clientX; ly = e.clientY; if (!run) { run = true; requestAnimationFrame(loop); }
+  }, { passive: true });
+  let last = 0;
+  function loop(T) {
+    const dt = Math.min(.05, last ? (T - last) / 1000 : .016); last = T; c.clearRect(0, 0, w, h);
+    P = P.filter(p => (p.t += dt) < p.life); if (P.length > 160) P.splice(0, P.length - 160);
+    for (const p of P) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; const a = 1 - p.t / p.life; c.fillStyle = `rgba(${a > .6 ? '255,227,154' : '246,196,83'},${(a * .9).toFixed(2)})`; c.fillRect(p.x | 0, p.y | 0, p.s, p.s); }
+    if (P.length) requestAnimationFrame(loop); else { run = false; last = 0; }
+  }
+}
+
+// a gold line runs along the top of each section as it arrives
+{ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { threshold: .12 }); $$('.sec').forEach(s => io.observe(s)); }
+
+// gold drifts past in the margins, at its own depth
+if (!reduced) {
+  const LOT = { block0: [['coin1', 'l', 18, .25, 64], ['spark', 'r', 70, -.18, 34]], hour: [['bar', 'r', 12, .3, 130, 1], ['coin2', 'l', 64, -.22, 60]], earn: [['stack', 'l', 22, .2, 96, 1], ['coin1', 'r', 76, -.3, 56]], vamp: [['spark', 'l', 16, .35, 30], ['coin0', 'r', 58, -.2, 70]], compare: [['bar', 'l', 70, .25, 110, 1], ['spark', 'r', 20, -.25, 28]], proof: [['coin2', 'r', 16, .3, 62], ['stack', 'l', 74, -.18, 84, 1]], live: [['coin0', 'l', 30, .22, 58]] };
+  const items = [];
+  Object.entries(LOT).forEach(([id, list]) => { const sec = document.getElementById(id); if (!sec) return; list.forEach(([img, side, top, sp, wd, soft]) => {
+    const el = document.createElement('img'); el.src = '/img/' + img + '.webp'; el.alt = ''; el.className = 'drift' + (soft ? ' soft' : ''); el.style.width = wd + 'px'; el.style.top = top + '%'; el.style[side === 'l' ? 'left' : 'right'] = '2.5%';
+    sec.appendChild(el); items.push({ el, sec, sp, r: (Math.random() - .5) * 30 }); }); });
+  let raf = 0;
+  const upd = () => { raf = 0; const vh = innerHeight; for (const it of items) { const r = it.sec.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue; const k = (r.top + r.height / 2 - vh / 2); it.el.style.transform = `translateY(${(k * it.sp).toFixed(1)}px) rotate(${(it.r + k * .03).toFixed(1)}deg)`; } };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); upd();
+}
