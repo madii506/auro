@@ -454,7 +454,7 @@ if (!reduced) {
 // A field of gold pixels behind the whole page. Slow waves of light roll through it and move with your scroll,
 // the field lights up around the pointer, single grains flash at random, and a few coins drift down through it.
 (() => {
-  const cv = document.createElement('canvas'); cv.id = 'field'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
+  const cv = document.createElement('canvas'); cv.id = 'field'; cv.setAttribute('aria-hidden', 'true'); const dustEl = document.getElementById('dust'); dustEl ? dustEl.before(cv) : document.body.prepend(cv);
   const c = cv.getContext('2d'), coins = ['/img/coin0.webp', '/img/coin1.webp', '/img/coin2.webp'].map(s => { const i = new Image(); i.src = s; return i; });
   let w = 0, h = 0, d = 1, gap = 22, cols = 0, rows = 0, mx = -9999, my = -9999, pmx = -9999, pmy = -9999, run = !document.hidden, last = 0, flash = [], drops = [], nextDrop = 0;
   const B = 12, buckets = Array.from({ length: B }, () => []);
@@ -499,6 +499,62 @@ if (!reduced) {
       q.y += q.v * dt; q.sw += dt; q.r += q.vr * dt; if (!q.img.complete || !q.img.naturalWidth) continue;
       const ar = q.img.naturalHeight / q.img.naturalWidth; c.save(); c.globalAlpha = q.a; c.translate(q.x + Math.sin(q.sw) * 14, q.y); c.rotate(q.r); c.drawImage(q.img, -q.s / 2, -q.s * ar / 2, q.s, q.s * ar); c.restore();
     }
+  }
+  requestAnimationFrame(loop);
+})();
+
+// =================== round 7: colour behind the page ===================
+// A pixel glow rises from the bottom of the screen, dithered like the voxel art (no soft gradients), and its colour
+// follows the section you're reading: amber, emerald, indigo, crimson, teal. Big soft coins drift through it.
+(() => {
+  const cv = document.createElement('canvas'); cv.id = 'glow'; cv.setAttribute('aria-hidden', 'true'); const fieldEl = document.getElementById('field'); fieldEl ? fieldEl.before(cv) : document.body.prepend(cv);
+  const c = cv.getContext('2d'), low = document.createElement('canvas'), lc = low.getContext('2d');
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const PAL = {                                                         // five steps from the page's black to the hue
+    amber: ['#0d0c0a', '#1c1306', '#2e1f07', '#47300a', '#66440d'], emerald: ['#0d0c0a', '#08170f', '#0b2618', '#0f3824', '#134b30'],
+    indigo: ['#0d0c0a', '#0f1024', '#16193a', '#1e2353', '#29306f'], crimson: ['#0d0c0a', '#1c0b09', '#2d100e', '#431612', '#5c1c16'],
+    teal: ['#0d0c0a', '#081719', '#0b2629', '#0f383b', '#134b4f'], gold: ['#0d0c0a', '#211705', '#3a2806', '#5a3d08', '#80580c'],
+  };
+  Object.keys(PAL).forEach(k => PAL[k] = PAL[k].map(hex));
+  const ORDER = [['top', 'amber'], ['story', 'gold'], ['block0', 'emerald'], ['hour', 'amber'], ['payday', 'gold'], ['earn', 'indigo'], ['vamp', 'crimson'], ['compare', 'teal'], ['proof', 'amber'], ['live', 'emerald'], ['close', 'gold']];
+  // big soft coins for depth: blurred once, then just moved
+  const soft = [];
+  ['/img/coin0.webp', '/img/coin1.webp', '/img/stack.webp', '/img/coin2.webp'].forEach((src, i) => { const im = new Image(); im.onload = () => { const s = 260, o = document.createElement('canvas'); o.width = o.height = s; const x = o.getContext('2d'); x.filter = 'blur(7px)'; const r = Math.min((s - 40) / im.naturalWidth, (s - 40) / im.naturalHeight); x.drawImage(im, (s - im.naturalWidth * r) / 2, (s - im.naturalHeight * r) / 2, im.naturalWidth * r, im.naturalHeight * r); soft[i] = o; }; im.src = src; });
+  let w = 0, h = 0, d = 1, lw = 0, lh = 0, run = !document.hidden, last = 0, img = null, big = [];
+  const size = () => { d = Math.min(1.5, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); lw = Math.ceil(w / 5); lh = Math.ceil(h / 5); low.width = lw; low.height = lh; img = lc.createImageData(lw, lh); };
+  size(); addEventListener('resize', size);
+  document.addEventListener('visibilitychange', () => { run = !document.hidden; if (run) requestAnimationFrame(loop); });
+  const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  function palette() {
+    const y = scrollY + innerHeight * .55, list = ORDER.map(([id, p]) => { const el = document.getElementById(id); return el ? [el.getBoundingClientRect().top + scrollY, p] : null; }).filter(Boolean);
+    let i = 0; while (i < list.length - 1 && list[i + 1][0] <= y) i++;
+    const cur = PAL[list[i][1]], nxt = list[i + 1] ? PAL[list[i + 1][1]] : cur, edge = list[i + 1] ? list[i + 1][0] : Infinity;
+    const k = Math.max(0, Math.min(1, (y - (edge - 320)) / 320));
+    return cur.map((col, j) => mix(col, nxt[j], k * k * (3 - 2 * k)));
+  }
+  function loop(T) {
+    if (!run) return; if (!reduced) requestAnimationFrame(loop);
+    if (T - last < 50 && !reduced) return; const dt = Math.min(.1, last ? (T - last) / 1000 : .05); last = T;
+    const t = T / 1000, P = palette(), data = img.data;
+    const bx = lw * (.5 + .28 * Math.sin(t * .11)), bx2 = lw * (.5 - .34 * Math.sin(t * .07 + 1)), breathe = .05 * Math.sin(t * .8);
+    for (let y = 0; y < lh; y++) {
+      const fy = y / lh;
+      for (let x = 0; x < lw; x++) {
+        // a swell from the bottom, two slow pools of light, and a faint crown at the top right
+        const dx = (x - bx) / (lw * .62), dy = (lh * 1.08 - y) / (lh * .78), dx2 = (x - bx2) / (lw * .45), dy2 = (lh * 1.15 - y) / (lh * .5);
+        let I = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy)) * 1.05 + Math.max(0, 1 - Math.sqrt(dx2 * dx2 + dy2 * dy2)) * .55 + Math.pow(fy, 2.4) * .35;
+        const cx3 = (x - lw * .92) / (lw * .35), cy3 = (y + lh * .1) / (lh * .45); I += Math.max(0, 1 - Math.sqrt(cx3 * cx3 + cy3 * cy3)) * .3;
+        I = Math.min(1, I * (1 + breathe));
+        const lv = Math.max(0, Math.min(4, Math.floor(I * 4.6 + BAYER[(y & 3) * 4 + (x & 3)] / 16 - .3)));
+        const col = P[lv], o = (y * lw + x) * 4; data[o] = col[0]; data[o + 1] = col[1]; data[o + 2] = col[2]; data[o + 3] = 255;
+      }
+    }
+    lc.putImageData(img, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(low, 0, 0, lw * 5, lh * 5);
+    // big soft coins drifting up slowly through the colour
+    if (!reduced && big.length < 5 && Math.random() < .02) big.push({ i: Math.random() * 4 | 0, x: Math.random() * w, y: h + 160, v: 10 + Math.random() * 16, s: 140 + Math.random() * 170, r: Math.random() * 6, vr: (Math.random() - .5) * .3, a: .18 + Math.random() * .22, sw: Math.random() * 6 });
+    big = big.filter(b => b.y > -260);
+    for (const b of big) { b.y -= b.v * dt; b.r += b.vr * dt; b.sw += dt * .4; const im = soft[b.i]; if (!im) continue; c.save(); c.globalAlpha = b.a; c.translate(b.x + Math.sin(b.sw) * 40, b.y); c.rotate(b.r); c.drawImage(im, -b.s / 2, -b.s / 2, b.s, b.s); c.restore(); }
   }
   requestAnimationFrame(loop);
 })();
