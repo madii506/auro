@@ -434,7 +434,7 @@ if (!reduced) {
       if (parts.length > 900) parts.splice(0, parts.length - 900);
       // the minute, under the coin
       c.font = `${Math.round(S * .075)}px Jersey, sans-serif`; c.textAlign = 'center'; c.fillStyle = 'rgba(244,236,218,.85)';
-      c.fillText(p >= .8 ? ':00' : ':' + String(Math.min(59, Math.floor(p / .8 * 60))).padStart(2, '0'), cx, cy + ro + S * .09);
+      c.textBaseline = 'alphabetic'; c.fillText(p >= .8 ? ':00' : ':' + String(Math.min(59, Math.floor(p / .8 * 60))).padStart(2, '0'), cx, Math.min(h - 8, cy + ro + S * .075));
       const s = p < .22 ? 0 : p < .55 ? 1 : p < .8 ? 2 : 3;
       if (s !== step) { step = s; steps.forEach((el, i) => { el.classList.toggle('on', i === s); el.classList.toggle('past', i < s); }); }
       if (bar) bar.style.width = (p * 100).toFixed(1) + '%';
