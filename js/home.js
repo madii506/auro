@@ -1,0 +1,351 @@
+// The home page: the hour coin, the rules marquee, and one working animation per section.
+import { $, $$, esc, fit, reduced, whileVisible } from './util.js';
+import { boot, api, solPrice, now } from './core.js';
+import { hourCoin } from './hour.js';
+
+boot();
+hourCoin($('#hourCoin'), { intro: true });
+const mini = $('#miniRing'); if (mini) hourCoin(mini, { coin: .9, labels: false, glints: false, scale: 1.05 });
+
+// ---------- the rules, running ----------
+{
+  const items = ['<b>BLOCK 0</b> LAUNCHES', '<b>70%</b> TO HOLDERS', '<b>20%</b> TO THE DEV', '<b>10%</b> TO $AURO', 'PAID <b>EVERY HOUR</b>', '<b>ANTI-VAMP</b>', 'SNIPERS <b>EARN NOTHING</b>', 'CLAIM <b>ANY TIME</b>'];
+  const one = items.map(t => `<span>${t}<img src="/img/fav-64.png" alt="" width="26" height="26"></span>`).join('');
+  const mq = $('#mq'); if (mq) mq.innerHTML = one + one;
+}
+
+// a random-looking wallet, for the diagrams (never shown as a real wallet)
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const fakeAddr = () => { let a = '', b = ''; for (let i = 0; i < 4; i++) { a += B58[Math.random() * 58 | 0]; b += B58[Math.random() * 58 | 0]; } return a + '…' + b; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// run an async loop only while its section is on screen
+function looping(el, fn) {
+  let on = false, running = false;
+  const go = async () => { if (running) return; running = true; while (on) { await fn(); } running = false; };
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) go(); }, { threshold: .25 }).observe(el);
+}
+
+// ---------- 01 block 0: one transaction, then the blocks roll on ----------
+{
+  const st = $('#txStage'), chain = $('#chain');
+  if (st && chain) {
+    const ix = $$('.ix', st), stamp = $('.stamp', st);
+    const build = () => {
+      chain.innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="blk${i ? '' : ' zero'}"><h5>Block ${i}</h5><div class="bw"></div></div>`).join('');
+      chain.style.transition = 'none'; chain.style.transform = 'translateX(0)';
+    };
+    looping(st, async () => {
+      ix.forEach(r => r.classList.remove('in', 'lock')); stamp.classList.remove('hit'); build(); await wait(350);
+      for (const r of ix) { r.classList.add('in'); await wait(260); }
+      await wait(250); ix.forEach(r => r.classList.add('lock')); stamp.classList.add('hit'); await wait(450);
+      const bw = $$('.bw', chain);
+      bw[0].innerHTML = '<i class="d">DEV</i>'; await wait(500);
+      chain.style.transition = 'transform 7s linear'; chain.style.transform = `translateX(-${116 * 5}px)`;
+      for (let i = 1; i < bw.length; i++) { bw[i].innerHTML = '<i></i>'.repeat(1 + (Math.random() * 6 | 0)); await wait(420); }
+      await wait(1400);
+    });
+  }
+}
+
+// ---------- 02 protection: the roll call ----------
+{
+  const st = $('#roll');
+  if (st) {
+    const rows = $('.rows', st), line = $('.scanline', st);
+    const R = [['block 0, first', 'DEV', 'au', 1], ['block 0', 'SNIPER', 'red', 0], ['block 0', 'SNIPER', 'red', 0], ['block 2', 'DEV-FUNDED', 'red', 0], ['block 6', 'HOLDER', 'ghost', .62], ['block 19', 'HOLDER', 'ghost', .34], ['block 41', 'HOLDER', 'ghost', .85]];
+    looping(st, async () => {
+      rows.innerHTML = R.map(([when, tag, cls, pay]) => `<div class="rr${pay ? '' : ' cut'}"><code>${fakeAddr()}</code><span class="when">${when}</span><span><span class="tag ${cls}">${tag}</span></span><span class="pay"><span class="bar"><i></i></span><b>${pay ? 'PAID' : '0'}</b></span></div>`).join('');
+      const rr = $$('.rr', rows); line.style.opacity = 1;
+      for (let i = 0; i < rr.length; i++) {
+        line.style.transform = `translateY(${rr[i].offsetTop - 44}px)`; await wait(380);
+        rr[i].classList.add('in'); const p = R[i][3]; if (p) $('.bar i', rr[i]).style.width = (p * 100) + '%';
+        await wait(260);
+      }
+      line.style.opacity = 0; await wait(3800);
+    });
+  }
+}
+
+// ---------- 03 the pot: an hour of trades in eight seconds, then the split ----------
+{
+  const cv = $('#potCv');
+  if (cv) {
+    const nums = $$('.split3 .sp b');
+    let parts = [], trades = [], level = 0, pour = 0, t0 = 0, lastSpawn = 0, counted = false, loopN = -1;
+    const LOOP = 9.5, FILL = 6.6;
+    const count = () => nums.forEach(b => { const to = +b.dataset.to, s = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - s) / 900); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) requestAnimationFrame(f); }; f(); });
+    whileVisible(cv, (T) => {
+      const [c, w, h] = fit(cv, 2); c.clearRect(0, 0, w, h);
+      if (!t0) t0 = T; const t = (T - t0) % LOOP, n = Math.floor((T - t0) / LOOP);
+      if (n !== loopN) { loopN = n; parts = []; trades = []; level = 0; pour = 0; counted = false; lastSpawn = 0; }
+      const px = Math.max(3, Math.round(w / 260)), potX = w * .5, potY = h * .38, potW = Math.min(300, w * .32), potH = potW * .62;
+      // the clock above the pot
+      const min = Math.min(59, Math.floor(t / FILL * 60));
+      c.font = `${Math.round(h * .13)}px Jersey, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      c.fillStyle = t < FILL ? '#f4ecda' : '#f6c453'; c.fillText(t < FILL ? ':' + String(min).padStart(2, '0') : ':00', potX, potY - potH * .62);
+      c.font = `${Math.round(h * .036)}px Mono, monospace`; c.fillStyle = 'rgba(244,236,218,.45)'; c.fillText(t < FILL ? 'THE POT FILLS' : 'THE POT SPLITS', potX, potY - potH * .62 + h * .06);
+      // trades come in from the left and become gold
+      if (t < FILL && T - lastSpawn > .26) { lastSpawn = T; trades.push({ x: -60, y: h * (.25 + Math.random() * .5), s: Math.random() < .55 ? 'BUY' : 'SELL', v: w * (.16 + Math.random() * .08) }); }
+      c.font = `500 ${Math.round(h * .032)}px Mono, monospace`;
+      for (let i = trades.length - 1; i >= 0; i--) {
+        const r = trades[i]; r.x += r.v / 60; const tw = 46, th = 22;
+        if (r.x > w * .24) { trades.splice(i, 1); for (let k = 0; k < 3; k++) parts.push({ x: r.x, y: r.y, tx: potX + (Math.random() - .5) * potW * .6, ty: potY, k: 0, sp: .9 + Math.random() * .5, kind: 'in' }); continue; }
+        c.fillStyle = r.s === 'BUY' ? 'rgba(246,196,83,.16)' : 'rgba(244,236,218,.08)'; c.fillRect(r.x, r.y - th / 2, tw, th);
+        c.fillStyle = r.s === 'BUY' ? '#f6c453' : '#cfc5b0'; c.textAlign = 'center'; c.fillText(r.s, r.x + tw / 2, r.y + 4);
+      }
+      // the pot: a pixel vessel that fills
+      if (t < FILL) level = Math.min(1, level + 0.0024); else { pour = Math.min(1, (t - FILL) / 1.6); }
+      const lv = level * (1 - pour);
+      const x0 = Math.round(potX - potW / 2), y0 = Math.round(potY - potH / 2);
+      c.fillStyle = 'rgba(244,236,218,.06)'; c.fillRect(x0, y0, potW, potH);
+      c.fillStyle = '#f6c453'; const fh = Math.round(potH * lv / px) * px; c.fillRect(x0, y0 + potH - fh, potW, fh);
+      c.fillStyle = '#ffe39a'; if (fh > px) c.fillRect(x0, y0 + potH - fh, potW, px);
+      c.fillStyle = 'rgba(244,236,218,.55)';
+      for (let x = x0 - px; x <= x0 + potW; x += px) { c.fillRect(x, y0 + potH, px, px); }
+      for (let y = y0 - px * 2; y <= y0 + potH; y += px) { c.fillRect(x0 - px, y, px, px); c.fillRect(x0 + potW, y, px, px); }
+      // the split: three streams down to the three numbers
+      if (t >= FILL && t < FILL + 1.6) {
+        if (!counted) { counted = true; count(); }
+        const cols = [[.35, 70], [.8, 20], [.95, 10]];
+        cols.forEach(([fx, pc]) => { if (Math.random() < pc / 70 * .9) for (let k = 0; k < Math.ceil(pc / 18); k++) parts.push({ x: potX + (Math.random() - .5) * potW * .5, y: y0 + potH, tx: w * fx + (Math.random() - .5) * 30, ty: h + 6, k: 0, sp: .8 + Math.random() * .5, kind: 'out' }); });
+      }
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i]; p.k += .016 * p.sp * (p.kind === 'in' ? 1.6 : 1.2); if (p.k >= 1) { parts.splice(i, 1); continue; }
+        const e = p.k * p.k, x = p.x + (p.tx - p.x) * p.k, y = p.y + (p.ty - p.y) * (p.kind === 'out' ? e : p.k) - (p.kind === 'in' ? Math.sin(p.k * Math.PI) * h * .12 : 0);
+        c.fillStyle = Math.random() < .7 ? '#f6c453' : '#ffe39a'; c.fillRect(Math.round(x), Math.round(y), px, px);
+      }
+      // labels at the bottom where the streams land
+      c.font = `500 ${Math.round(h * .032)}px Mono, monospace`; c.fillStyle = 'rgba(244,236,218,.38)'; c.textAlign = 'center';
+      [['HOLDERS', .35], ['DEV', .8], ['$AURO', .95]].forEach(([s, fx]) => c.fillText(s, w * fx, h - 10));
+    });
+  }
+}
+
+// ---------- 04 earn: two calculators that work ----------
+{
+  const vol = v => Math.pow(10, 4 + 3 * v / 100);                      // $10K .. $10M a day
+  const usd = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : '$' + Math.round(n);
+  const share = v => Math.pow(10, -1.3 + 2.3 * v / 100);               // 0.05% .. 10% of the holders' tokens
+  const shareTxt = s => (s >= 1 ? s.toFixed(s >= 10 ? 0 : 1) : s.toFixed(2)).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1') + '%';
+  let price = null, hold = 1;
+  const sol = (usdAmt) => price ? usdAmt / price : null;
+  const usd2 = n => n < 1000 ? '$' + n.toFixed(n < 10 ? 2 : 0) : usd(n);
+  const fmtSol = (x, d) => x == null ? '—' : x < .001 ? '<0.001' : x.toFixed(x < 1 ? 3 : x < 100 ? 2 : 0);
+  const fee = () => { const f = parseFloat(($('#feeRate') || {}).value); return isFinite(f) && f >= 0 && f <= 5 ? f / 100 : .003; };
+  const paint = el => { if (el) el.style.setProperty('--p', el.value + '%'); };
+  function calc() {
+    const dv = $('#devVol'), tv = $('#trVol'), tb = $('#trBag'); if (!dv || !tv || !tb) return;
+    [dv, tv, tb].forEach(paint);
+    const dV = vol(+dv.value), tV = vol(+tv.value), s = share(+tb.value), f = fee();
+    $('#devVolV').textContent = usd(dV); $('#trVolV').textContent = usd(tV); $('#trBagV').textContent = shareTxt(s);
+    const devHrUsd = dV * f / 24 * .2 * hold, trHrUsd = tV * f / 24 * .7 * s / 100;
+    const put = (id, idd, u) => { const x = sol(u); $(id).textContent = x == null ? usd2(u) : fmtSol(x) + ' SOL'; $(idd).textContent = x == null ? usd2(u * 24) + ' a day' : fmtSol(x * 24) + ' SOL a day · ' + usd2(u * 24); };
+    put('#devHr', '#devDay', devHrUsd); put('#trHr', '#trDay', trHrUsd);
+    $('#devShare').textContent = Math.round(20 * hold) + '%'; $('#devFwd').textContent = Math.round(20 * (1 - hold)) + '%';
+    $('#bagFill').style.width = hold * 100 + '%'; $('#bagSold').style.width = (1 - hold) * 100 + '%'; $('#bagPct').textContent = Math.round(hold * 100) + '%';
+    const pr = $('#payroll'); pr.textContent = hold > 0 ? (hold < 1 ? 'HALF PAY' : 'ON PAYROLL') : 'OFF PAYROLL'; pr.classList.toggle('off', hold === 0);
+  }
+  $$('#devCard .seg button').forEach(b => b.addEventListener('click', () => { $$('#devCard .seg button').forEach(x => x.classList.toggle('on', x === b)); hold = +b.dataset.hold; calc(); }));
+  ['#devVol', '#trVol', '#trBag', '#feeRate'].forEach(s => { const el = $(s); el && el.addEventListener('input', calc); });
+  calc(); solPrice().then(p => { price = p; calc(); });
+  // the trader's stack: one coin an hour
+  const sv = $('#stackViz');
+  if (sv) {
+    const img = '/img/coin2.webp'; let n = 0; const hrs = $('#stackHrs');
+    looping(sv, async () => {
+      if (n >= 24) { await wait(900); $$('img', sv).forEach(i => i.remove()); n = 0; }
+      const col = Math.floor(n / 8), row = n % 8, el = document.createElement('img'); el.src = img; el.alt = '';
+      const x = 70 + col * 52 + (Math.random() * 4 - 2), yEnd = sv.clientHeight - 26 - row * 8;
+      el.style.left = x + 'px'; el.style.top = '-30px'; el.style.transition = 'top .5s cubic-bezier(.5,0,.75,0)'; sv.appendChild(el);
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.top = yEnd + 'px'; }));
+      n++; hrs.textContent = 'Hour ' + n; await wait(800);
+    });
+  }
+}
+
+// ---------- 05 anti-vamp: the touchstone, and a check that asks the server ----------
+{
+  const belt = $('#belt');
+  const icon = (seed, el) => {                                           // a little 8x8 pixel icon per coin
+    const c = el.getContext('2d'); el.width = el.height = 8; let s = seed;
+    const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const pal = [['#f6c453', '#8a5a14'], ['#e8806a', '#5a2418'], ['#9fc7e8', '#1f3d5a'], ['#c9e08a', '#3d4a17'], ['#d7b0ef', '#3e2458']][Math.floor(r() * 5)];
+    c.fillStyle = '#211e16'; c.fillRect(0, 0, 8, 8);
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) if (r() < .55) { c.fillStyle = pal[r() < .7 ? 0 : 1]; c.fillRect(x, y, 1, 1); c.fillRect(7 - x, y, 1, 1); }
+  };
+  const SEQ = [['$GLINT', 11, 0], ['$GLINT', 11, 1], ['$ORE', 23, 0], ['$0RE', 23, 1], ['$TALLY', 37, 0], ['$NUGGET', 51, 0], ['$NUGG3T', 51, 1], ['$MINTED', 64, 0]];
+  if (belt) {
+    let i = 0;
+    looping(belt, async () => {
+      const [tk, seed, vamp] = SEQ[i++ % SEQ.length];
+      const el = document.createElement('div'); el.className = 'vcard'; el.innerHTML = `<b class="vst">${vamp ? 'VAMP' : 'MINTED'}</b><canvas></canvas><b>${esc(tk)}</b>`;
+      icon(seed, el.querySelector('canvas')); el.style.left = '-12%'; belt.appendChild(el);
+      el.animate([{ left: '-12%' }, { left: '50%' }], { duration: 1500, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' });
+      await wait(1550); el.classList.add(vamp ? 'vamp' : 'pass'); await wait(650);
+      if (vamp) el.animate([{ left: '50%', transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 }, { left: '58%', transform: 'translate(-50%,180%) rotate(28deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' });
+      else el.animate([{ left: '50%' }, { left: '115%' }], { duration: 1500, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' });
+      setTimeout(() => el.remove(), 1600); await wait(500);
+    });
+  }
+  const form = $('#vForm'), inp = $('#vIn'), out = $('#vRes');
+  if (form) {
+    inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); const t = inp.value.trim(); if (!t) { inp.focus(); return; }
+      out.innerHTML = '<div class="vr"><b>…</b><div>Checking $' + esc(t) + '</div></div>';
+      const j = await api('check', { t });
+      if (!j || !j.ok) { out.innerHTML = `<div class="vr bad"><b>OFFLINE</b><div>The check couldn't run right now.<small>${esc((j && j.error) || '')}</small></div></div>`; return; }
+      const hit = j.match;
+      out.innerHTML = hit
+        ? `<div class="vr bad"><b>VAMP</b><div>$${esc(t)} reads as $${esc(hit.ticker)}, already ${hit.where === 'auro' ? 'live on AURO' : 'moving on pump.fun'}${hit.name ? ' (' + esc(hit.name) + ')' : ''}. AURO would refuse this launch.<small>Checked: ${esc((j.checked || []).join(', '))}</small></div></div>`
+        : `<div class="vr good"><b>FREE</b><div>No coin on ${esc((j.checked || ['AURO']).join(' or '))} reads as $${esc(t)}. You could launch it.<small>Lookalikes count: 0 is O, 1 is I, 3 is E, 5 is S.</small></div></div>`;
+    });
+  }
+}
+
+// ---------- 06 proof: the memo types itself ----------
+{
+  const memo = $('#memo');
+  if (memo) {
+    const F = ['auro', 'h', 'HOUR', 'MINT', 'POT', 'HOLDERS', 'DEV', 'AURO'];
+    looping(memo, async () => {
+      let html = '';
+      for (let i = 0; i < F.length; i++) {
+        const part = (i ? ':' : '') + F[i], key = i > 1;
+        for (const ch of part) { html += ch === ':' ? ':' : key ? `<span class="k">${ch}</span>` : ch; memo.innerHTML = html + '<span class="cur"></span>'; await wait(reduced ? 0 : 55); }
+      }
+      await wait(4200); memo.innerHTML = '<span class="cur"></span>'; await wait(500);
+    });
+  }
+}
+
+// ---------- 07 live: the board, from the API ----------
+{
+  const board = $('#board');
+  if (board) {
+    const empty = () => { board.innerHTML = `<div class="empty"><img src="/img/stack.webp" alt=""><div><h3>No coins yet.</h3><p>The board fills as coins launch on AURO. The first one pays its holders from its first full hour.</p></div><a class="btn au lg" href="/launch">Launch the first coin <span>→</span></a></div>`; };
+    empty();
+    api('coins').then(j => {
+      if (!j || !j.ok || !j.coins || !j.coins.length) return empty();
+      board.innerHTML = j.coins.slice(0, 9).map(k => `<a class="coincard" href="/coin?m=${encodeURIComponent(k.mint)}"><div class="cc-top"><img src="${esc(k.image || '/img/coin0.webp')}" alt="" loading="lazy" onerror="this.src='/img/coin0.webp'"><div><b>$${esc(k.ticker)}</b><span>${esc(k.name)}</span></div></div><div class="cc-row"><span>Paid out so far</span><b class="au">${k.paid != null ? (+k.paid).toFixed(3) + ' SOL' : '—'}</b></div><div class="cc-row"><span>Dev</span><b>${k.devHolds == null ? '—' : k.devHolds >= .999 ? 'On payroll' : k.devHolds > 0 ? 'Holding ' + Math.round(k.devHolds * 100) + '%' : 'Sold'}</b></div></a>`).join('');
+    });
+  }
+}
+
+// ---------- the close: it rains gold ----------
+{
+  const cv = $('#rain');
+  if (cv && !reduced) {
+    const imgs = ['/img/coin0.webp', '/img/coin1.webp', '/img/coin2.webp'].map(s => { const i = new Image(); i.src = s; return i; });
+    let P = [], pile = [], last = 0, fade = 1;
+    whileVisible(cv, (t, T) => {
+      const [c, w, h] = fit(cv, 1.5); const dt = Math.min(.05, last ? (T - last) / 1000 : .016); last = T;
+      if (pile.length !== Math.ceil(w / 24)) pile = new Array(Math.ceil(w / 24)).fill(0);
+      c.clearRect(0, 0, w, h);
+      if (P.length < 70 && Math.random() < .35) P.push({ x: Math.random() * w, y: -40, vy: 120 + Math.random() * 160, r: Math.random() * 6, vr: (Math.random() - .5) * 6, s: 22 + Math.random() * 22, img: imgs[Math.random() * 3 | 0], rest: false });
+      const full = pile.reduce((a, b) => a + b, 0) / pile.length > h * .16;
+      if (full) fade = Math.max(0, fade - dt * .5); else fade = Math.min(1, fade + dt);
+      if (full && fade <= 0) { P = []; pile.fill(0); }
+      c.globalAlpha = fade;
+      for (const p of P) {
+        const col = Math.max(0, Math.min(pile.length - 1, Math.floor(p.x / 24))), floor = h - pile[col] - p.s * .3;
+        if (!p.rest) { p.y += p.vy * dt; p.vy += 400 * dt; p.r += p.vr * dt; if (p.y >= floor) { p.y = floor; p.rest = true; pile[col] += p.s * .32; if (col > 0) pile[col - 1] += p.s * .1; if (col < pile.length - 1) pile[col + 1] += p.s * .1; } }
+        if (!p.img.complete || !p.img.naturalWidth) continue;
+        const ar = p.img.naturalHeight / p.img.naturalWidth;
+        c.save(); c.translate(p.x, p.y); c.rotate(p.rest ? p.r * .1 : p.r); c.drawImage(p.img, -p.s / 2, -p.s * ar / 2, p.s, p.s * ar); c.restore();
+      }
+      if (P.length > 400) P = P.filter(p => !p.rest).concat(P.filter(p => p.rest).slice(-300));
+      c.globalAlpha = 1;
+    });
+  }
+}
+
+// =================== polish 2 ===================
+import { now as clockNow, nextPayout } from './core.js';
+const pad2 = n => String(n).padStart(2, '0');
+
+// the hero follows the mouse: the coin tilts, the gold floats at different depths
+{
+  const hero = $('.hero'), hr = $('#heroR'), coin = $('#hourCoin');
+  if (hero && hr && !reduced && matchMedia('(pointer:fine)').matches) {
+    hero.addEventListener('pointermove', e => {
+      const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      hr.style.setProperty('--mx', x.toFixed(3)); hr.style.setProperty('--my', y.toFixed(3));
+      coin.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg'); coin.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg');
+    });
+    hero.addEventListener('pointerleave', () => { ['--mx', '--my'].forEach(k => hr.style.setProperty(k, 0)); coin.style.setProperty('--rx', '0deg'); coin.style.setProperty('--ry', '0deg'); });
+  }
+}
+
+// headings arrive word by word
+$$('.sec h2.rv').forEach(h => {
+  let i = 0;
+  const walk = node => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) { const frag = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) frag.appendChild(document.createTextNode(w)); else { const sp = document.createElement('span'); sp.className = 'wd'; sp.style.setProperty('--w', i++); sp.textContent = w; frag.appendChild(sp); } }); n.replaceWith(frag); }
+    else if (n.nodeType === 1) walk(n);
+  });
+  walk(h);
+});
+
+// cards lean toward the pointer
+if (!reduced && matchMedia('(pointer:fine)').matches) {
+  $$('.ecard, .txcard, .slip, .belt, .roll').forEach(el => {
+    el.setAttribute('data-tilt', '');
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.setProperty('--ty', (x * 5).toFixed(2) + 'deg'); el.style.setProperty('--tx', (-y * 5).toFixed(2) + 'deg'); });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
+  });
+}
+
+// the live strip: all real, all ticking
+{
+  const u = $('#sUtc'), nx = $('#sNext'), lo = $('#sLocal'), num = $('#sNum');
+  const tick = () => {
+    const d = new Date(clockNow()), n = new Date(nextPayout());
+    if (u) u.textContent = pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds());
+    if (nx) nx.textContent = pad2(n.getUTCHours()) + ':00';
+    if (lo) lo.textContent = pad2(n.getHours()) + ':' + pad2(n.getMinutes());
+    if (num) num.textContent = '#' + (d.getUTCHours() + 1);
+  };
+  tick(); setInterval(tick, 500);
+}
+
+// a day on AURO: 24 cells, today in UTC
+{
+  const g = $('#dayG');
+  if (g) {
+    g.innerHTML = Array.from({ length: 24 }, (_, h) => `<div class="dcell" data-h="${h}" title="${pad2(h)}:00 to ${pad2((h + 1) % 24)}:00 UTC"><i></i><img src="/img/coin1.webp" alt=""><b>${pad2(h)}</b></div>`).join('');
+    const cells = $$('.dcell', g);
+    const paint = () => { const d = new Date(clockNow()), cur = d.getUTCHours(), f = (d.getUTCMinutes() * 60 + d.getUTCSeconds()) / 3600;
+      cells.forEach((c, h) => { c.classList.toggle('past', h < cur); c.classList.toggle('now', h === cur); const i = c.querySelector('i'); i.style.height = h < cur ? '100%' : h === cur ? (f * 100).toFixed(1) + '%' : '0'; });
+      const left = $('#dayLeft'); if (left) left.textContent = 24 - cur; };
+    let shown = false;
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting || shown) return; shown = true; cells.forEach((c, i) => setTimeout(() => c.classList.add('in'), reduced ? 0 : i * 45)); setTimeout(paint, reduced ? 0 : 500); }, { threshold: .2 }).observe(g);
+    setInterval(() => shown && paint(), 5000);
+  }
+}
+
+// numbers count up when they arrive
+{
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; io.unobserve(e.target); const b = e.target, to = +b.dataset.count, s = performance.now();
+    const f = () => { const k = Math.min(1, (performance.now() - s) / 1300), v = Math.round(to * (1 - Math.pow(1 - k, 3))); b.textContent = v.toLocaleString('en-US'); if (k < 1) requestAnimationFrame(f); };
+    reduced ? (b.textContent = to.toLocaleString('en-US')) : f();
+  }), { threshold: .5 });
+  $$('[data-count]').forEach(b => io.observe(b));
+}
+
+// compare: the checks land row by row
+$$('#cmp .cr').forEach((r, i) => r.style.setProperty('--r', i));
+
+// a coin's life: the coin rolls along the track as you scroll
+{
+  const box = $('#lifeT'), coin = $('#lifeCoin'), fill = $('#lifeFill'), stops = $$('.ls', box || document);
+  stops.forEach(s => { const p = document.createElement('span'); p.className = 'pays'; p.textContent = 'Pays every hour'; s.appendChild(p); });
+  if (box && coin) {
+    let raf = 0;
+    const upd = () => { raf = 0; const r = box.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .78 - r.top) / (r.height + innerHeight * .25)));
+      const w = box.clientWidth, x = p * (w - 40) + 20; coin.style.left = x + 'px'; coin.style.setProperty('--rot', (p * 720).toFixed(1) + 'deg'); fill.style.width = (p * 100).toFixed(2) + '%';
+      stops.forEach((s, i) => s.classList.toggle('on', p >= i / 4 + .02)); };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); addEventListener('resize', upd); upd();
+  }
+}
