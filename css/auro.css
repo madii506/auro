@@ -837,3 +837,34 @@ html.gating .flo { opacity: 0; }
 #glow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; image-rendering: pixelated; }
 body.home { background: #0d0c0a; }
 body.home .sec.band { background: transparent; }
+
+/* =================== round 8: the way in, polished =================== */
+.gate { background: transparent !important; }
+main, .nav { transition: opacity .9s cubic-bezier(.2, .7, .2, 1), visibility 0s; }
+html.gating:not(.entering) main, html.gating:not(.entering) .nav { opacity: 0; visibility: hidden; }
+html.gating #hourCoin canvas { opacity: 0 !important; }
+html.gating .hourcoin::after { animation: none; opacity: 0; }
+.gate.out .gin, html.entering .gin { opacity: 0; transform: translateY(16px); transition: opacity .35s ease, transform .45s ease; }
+.gate canvas { cursor: pointer; }
+.genter { display: inline-flex; align-items: center; gap: 12px; position: relative; overflow: hidden; }
+.genter::before { content: '→'; order: 2; font: 600 20px/1 var(--sans); transition: transform .25s; }
+.genter:hover::before { transform: translateX(4px); }
+.genter::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-20deg); animation: gshine 3.2s ease-in-out 2.6s infinite; }
+@keyframes gshine { 0% { left: -40%; } 35%, 100% { left: 130%; } }
+.gconn::before { content: ''; width: 16px; height: 12px; border: 2px solid currentColor; border-radius: 3px; box-shadow: inset -5px 0 0 -3px currentColor; opacity: .85; }
+.gconn i { display: none; }
+.gconn.on::before { border-color: var(--au); }
+
+/* ── round 9: the way in, polished ─────────────────────────────────────────────────────────────────────────── */
+.gate canvas { cursor: default; }
+html.gating.entering .hero, html.gating.entering .hero * { animation-play-state: running !important; }
+/* buttons cut in pixel steps, like the coin's own voxels */
+.genter, .gconn { --s: 4px; border: 0; border-radius: 0; clip-path: polygon(0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s), calc(var(--s) * 2) 0, calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2), 100% calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--s) * 2) calc(100% - var(--s)), calc(100% - var(--s) * 2) 100%, calc(var(--s) * 2) 100%, calc(var(--s) * 2) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--s) * 2), 0 calc(100% - var(--s) * 2)); }
+.genter { background: var(--au); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), inset 0 -4px 0 rgba(120, 66, 0, .34); }
+.genter:hover, .genter:focus-visible { background: #ffd877; }
+.gconn { position: relative; isolation: isolate; background: rgba(246, 196, 83, .5); }
+.gconn::after { content: ''; position: absolute; inset: 2px; z-index: -1; background: #15120c; clip-path: inherit; transition: background .25s; }
+.gconn:hover, .gconn:focus-visible { background: var(--au); }
+.gconn:hover::after, .gconn:focus-visible::after { background: #201a0f; }
+.gconn::before { border-radius: 1px; }
+.gate.ready .genter:active, .gate.ready .gconn:active { transform: translateY(2px); transition-duration: .06s; }
