@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0a">
+<meta property="og:site_name" content="AURO">
+<meta property="og:image" content="/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/img/og.jpg">
+<link rel="icon" href="/favicon.ico?v=7" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/fav-16.png?v=7">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/fav-32.png?v=7">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/fav-64.png?v=7">
+<link rel="apple-touch-icon" href="/img/fav-180.png?v=7">
+<link rel="preload" href="/fonts/jersey.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/auro.css?v=7">
+
+<title>AURO · Docs</title>
+<meta name="description" content="How AURO works: block 0 launches on pump.fun, the hourly pot, developer and trader pay, claims, anti-vamp and block 0 protection.">
+<meta property="og:title" content="AURO · Docs">
+</head>
+<body class="docsp">
+<canvas id="dust" aria-hidden="true"></canvas>
+<header class="nav" id="nav">
+  <a class="brand" href="/" aria-label="AURO home"><img src="/img/fav-64.png?v=7" alt="" width="26" height="26"><span>AURO</span></a>
+  <nav class="links" aria-label="Main">
+    <a href="/#block0">Block 0</a><a href="/#hour">Every hour</a><a href="/#earn">Earn</a><a href="/#vamp">Anti-vamp</a><a href="/#compare">Compare</a><a href="/app">Coins</a><a href="/docs">Docs</a>
+  </nav>
+  <div class="nr">
+    <button class="srch" id="srch" type="button" aria-label="Search AURO" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M7 2h3v1h1v1h1v3h-1v1h-1v1H7V8H6V7H5V4h1V3h1zm0 1v1H6v3h1v1h3V7h1V4h-1V3zm4 6h1v1h1v1h1v1h1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z" fill="currentColor"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+    <a class="solchip" href="/app" title="SOL in US dollars, live from Jupiter"><i></i><span>SOL</span><b data-sol>—</b></a>
+    <a class="paychip" href="/app" title="The next payout: every hour, on the hour, UTC"><i></i><span>Payout</span><b data-cd>--:--</b></a>
+    <a class="iconbtn" id="xLink" href="#" target="_blank" rel="noopener" aria-label="AURO on X" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M12.2 1.5h2.2L9.6 7l5.6 7.5h-4.4L7.4 9.9l-3.9 4.6H1.3l5.1-5.9L1 1.5h4.5l3.1 4.1zm-.8 11.7h1.2L4.7 2.8H3.4z" fill="currentColor"/></svg></a>
+    <button class="btn ghost sm navconn" type="button" data-connect id="navConn"><i class="wdot"></i><span>Connect</span></button>
+    <a class="btn au sm navlaunch" href="/launch">Launch</a>
+    <button class="menu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
+  </div>
+  <div class="hourline" aria-hidden="true"><i></i></div>
+</header>
+<div class="sheet" id="sheet" hidden>
+  <a href="/">Home</a><a href="/#block0">Block 0</a><a href="/#hour">Every hour</a><a href="/#earn">Earn</a><a href="/#vamp">Anti-vamp</a><a href="/#compare">Compare</a><a href="/app">Coins</a><a href="/launch">Launch a coin</a><a href="/docs">Docs</a>
+  <div class="sheetrow"><button class="btn ghost" type="button" data-connect>Connect a wallet</button><button class="btn ghost" type="button" data-search>Search</button></div>
+</div>
+<div class="pal" id="pal" hidden>
+  <div class="palbox" role="dialog" aria-modal="true" aria-label="Search AURO">
+    <div class="palin"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M7 2h3v1h1v1h1v3h-1v1h-1v1H7V8H6V7H5V4h1V3h1zm0 1v1H6v3h1v1h3V7h1V4h-1V3zm4 6h1v1h1v1h1v1h1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z" fill="currentColor"/></svg><input id="palIn" placeholder="Search pages, rules and coins" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div>
+    <div class="palres" id="palRes" role="listbox"></div>
+  </div>
+</div>
+
+<main class="app wrap">
+  <div class="docs">
+    <nav class="toc" id="toc" aria-label="On this page">
+      <a href="#overview">Overview</a><a href="#launch">Launching at block 0</a><a href="#pot">The hourly pot</a><a href="#dev">Developer pay</a><a href="#trader">Trader pay</a><a href="#claim">Claiming</a><a href="#protect">Block 0 protection</a><a href="#vamp">Anti-vamp</a><a href="#auro">$AURO</a><a href="#fees">Fees</a><a href="#verify">Verify it</a><a href="#risk">Risks</a>
+    </nav>
+    <div class="dbody">
+      <h1>Docs</h1>
+      <section id="overview"><h2>Overview</h2>
+        <p>AURO is a launchpad for pump.fun coins that pays every hour. Each coin's creator fees go into that coin's pot. At the top of every UTC hour the pot splits: 70% to the coin's holders, 20% to its developer while the developer keeps holding, and 10% to $AURO holders. Shares wait in your name until you claim them.</p>
+        <p>Every launch also carries two protections: the developer's buy sits inside block 0, and wallets that snipe the launch or were funded by the developer are left out of the pot. Copies of coins that are already running are refused before anyone signs.</p>
+      </section>
+      <section id="launch"><h2>Launching at block 0</h2>
+        <p>A launch is one transaction with one signature from your wallet. It holds three steps:</p>
+        <ol><li>Create the coin on pump.fun: name, ticker, picture and links.</li><li>Your buy, at the curve's first price, in the same transaction.</li><li>The coin's creator fees pointed at the coin's own AURO vault.</li></ol>
+        <p>Because your buy travels with the creation, nobody can buy before you. Your picture is redrawn in your browser before upload, so no hidden file data rides along. You pay your buy and Solana's network fees; launching on AURO adds no fee of its own.</p>
+      </section>
+      <section id="pot"><h2>The hourly pot</h2>
+        <p>Every buy and sell on an AURO coin pays pump.fun's creator fee. Each coin has its own vault, so its fees never mix with another coin's. At :00 UTC the vault's fees from the past hour are split:</p>
+        <ul><li><b>70% to holders</b>, in proportion to what each eligible wallet held through the whole hour. AURO uses the lowest balance you held during the hour, so buying at :59 earns from the next hour, not this one.</li><li><b>20% to the developer</b>, scaled by how much of the block-0 bag they still hold. Keep all of it and the full 20% is theirs. Sell half and they get 10%; the other 10% joins the holders' share.</li><li><b>10% to $AURO holders</b>, split the same way across everyone holding $AURO through the hour.</li></ul>
+        <div class="note">The pool's own token account and the bonding curve never count as holders. Neither do wallets marked at launch (see Block 0 protection).</div>
+      </section>
+      <section id="dev"><h2>Developer pay</h2>
+        <p>The developer is the wallet that signed the launch. Their pay comes from their own coin's pot, every hour, for as long as they hold the bag they bought in block 0. Buying more doesn't raise the cap above 20%; selling lowers it in proportion, and what they give up goes to holders.</p>
+        <p>The developer's tokens don't also count in the 70% holders' share, so nobody is paid twice for the same bag.</p>
+      </section>
+      <section id="trader"><h2>Trader pay</h2>
+        <p>Hold any AURO coin through a full hour and you earn a share of that hour's 70%. The more you hold, relative to the other eligible holders, the bigger your share. Pay is counted per coin and per hour and added to your balance, which you can claim any time.</p>
+        <p>Moving tokens to another wallet counts as selling from the first wallet. The new wallet starts earning from its first full hour.</p>
+      </section>
+      <section id="claim"><h2>Claiming</h2>
+        <p>Open the app and connect your wallet to see what you've earned across every coin. Claiming asks your wallet to sign a short message that proves the address is yours; AURO then sends the SOL from the coins' vaults to that address. Unclaimed pay doesn't expire.</p>
+      </section>
+      <section id="protect"><h2>Block 0 protection</h2>
+        <p>Right after a launch, AURO reads the coin's first blocks from the chain and marks two kinds of wallets:</p>
+        <ul><li>Wallets that bought in block 0 alongside the developer.</li><li>Wallets that received SOL from the developer's wallet before buying (bundles).</li></ul>
+        <p>Marked wallets can trade like anyone, but they never earn from the pot. The marks are public on each coin's page.</p>
+      </section>
+      <section id="vamp"><h2>Anti-vamp</h2>
+        <p>A vamp is a copy of a coin that's already running, with the same ticker, name or picture, launched to drain its buyers. Before you sign, AURO checks your coin against every coin on AURO and against coins moving on pump.fun, and refuses copies.</p>
+        <p>Lookalikes count: tickers are compared after folding <code>0</code> to O, <code>1</code> to I, <code>3</code> to E, <code>5</code> to S and <code>4</code> to A, so $G0LD reads as $GOLD. Pictures are compared by their shape, so a recoloured or resized copy is caught too.</p>
+      </section>
+      <section id="auro"><h2>$AURO</h2>
+        <p>$AURO is the launchpad's own coin. Its holders receive 10% of every AURO coin's hourly pot, on top of whatever $AURO's own trading pays. The contract address is shown here and on the home page once $AURO is live; until then, any address claiming to be $AURO isn't.</p>
+      </section>
+      <section id="fees"><h2>Fees</h2>
+        <ul><li>Launching: your buy plus Solana network fees, about 0.02 SOL. AURO adds nothing.</li><li>Trading: pump.fun's own fees. The creator fee part is what fills each pot; pump.fun sets its rate.</li><li>Claiming: free. AURO pays the network fee for the transfer.</li></ul>
+      </section>
+      <section id="verify"><h2>Verify it</h2>
+        <p>Each coin's vault is a public wallet, linked from the coin's page. Every hourly payout writes one memo per coin on Solana:</p>
+        <pre>auro:h:HOUR:MINT:POT:HOLDERS:DEV:AURO</pre>
+        <p>The hour, the coin, the fees collected, and what went to holders, the developer and $AURO. Claims are ordinary transfers from the vaults, so anyone can add them up.</p>
+      </section>
+      <section id="risk"><h2>Risks</h2>
+        <ul><li>Memecoins are volatile and most go to zero. Only spend what you can afford to lose.</li><li>Hourly pay depends on trading volume. A quiet coin pays little or nothing.</li><li>Payouts run from AURO's servers. Each vault and every payslip is public so you can check them.</li><li>AURO is independent and isn't affiliated with pump.fun.</li></ul>
+      </section>
+    </div>
+  </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="wmodal" id="wModal" hidden>
+  <div class="wbox" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <div class="wtop"><h3 id="wTitle">Connect a wallet</h3><button class="wx" id="wClose" type="button" aria-label="Close">×</button></div>
+    <div id="wList" class="wlist"></div>
+    <p class="wfoot">AURO never sees your recovery phrase. Your wallet shows every transaction before you sign.</p>
+  </div>
+</div>
+
+<script type="module">
+import { boot } from '/js/core.js'; boot();
+const links = [...document.querySelectorAll('#toc a')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
+const spy = () => { let cur = 0; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .35) cur = i; }); links.forEach((a, i) => a.classList.toggle('on', i === cur)); };
+addEventListener('scroll', spy, { passive: true }); spy();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0a">
+<meta property="og:site_name" content="AURO">
+<meta property="og:image" content="/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/img/og.jpg">
+<link rel="icon" href="/favicon.ico?v=7" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/fav-16.png?v=7">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/fav-32.png?v=7">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/fav-64.png?v=7">
+<link rel="apple-touch-icon" href="/img/fav-180.png?v=7">
+<link rel="preload" href="/fonts/jersey.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/auro.css?v=7">
+
+<title>AURO · Launch</title>
+<meta name="description" content="Launch a coin on pump.fun with your buy in block 0. Get paid every hour you hold it.">
+<meta property="og:title" content="AURO · Launch">
+</head>
+<body class="launchp">
+<canvas id="dust" aria-hidden="true"></canvas>
+<header class="nav" id="nav">
+  <a class="brand" href="/" aria-label="AURO home"><img src="/img/fav-64.png?v=7" alt="" width="26" height="26"><span>AURO</span></a>
+  <nav class="links" aria-label="Main">
+    <a href="/#block0">Block 0</a><a href="/#hour">Every hour</a><a href="/#earn">Earn</a><a href="/#vamp">Anti-vamp</a><a href="/#compare">Compare</a><a href="/app">Coins</a><a href="/docs">Docs</a>
+  </nav>
+  <div class="nr">
+    <button class="srch" id="srch" type="button" aria-label="Search AURO" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M7 2h3v1h1v1h1v3h-1v1h-1v1H7V8H6V7H5V4h1V3h1zm0 1v1H6v3h1v1h3V7h1V4h-1V3zm4 6h1v1h1v1h1v1h1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z" fill="currentColor"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+    <a class="solchip" href="/app" title="SOL in US dollars, live from Jupiter"><i></i><span>SOL</span><b data-sol>—</b></a>
+    <a class="paychip" href="/app" title="The next payout: every hour, on the hour, UTC"><i></i><span>Payout</span><b data-cd>--:--</b></a>
+    <a class="iconbtn" id="xLink" href="#" target="_blank" rel="noopener" aria-label="AURO on X" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M12.2 1.5h2.2L9.6 7l5.6 7.5h-4.4L7.4 9.9l-3.9 4.6H1.3l5.1-5.9L1 1.5h4.5l3.1 4.1zm-.8 11.7h1.2L4.7 2.8H3.4z" fill="currentColor"/></svg></a>
+    <button class="btn ghost sm navconn" type="button" data-connect id="navConn"><i class="wdot"></i><span>Connect</span></button>
+    <a class="btn au sm navlaunch" href="/launch">Launch</a>
+    <button class="menu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
+  </div>
+  <div class="hourline" aria-hidden="true"><i></i></div>
+</header>
+<div class="sheet" id="sheet" hidden>
+  <a href="/">Home</a><a href="/#block0">Block 0</a><a href="/#hour">Every hour</a><a href="/#earn">Earn</a><a href="/#vamp">Anti-vamp</a><a href="/#compare">Compare</a><a href="/app">Coins</a><a href="/launch">Launch a coin</a><a href="/docs">Docs</a>
+  <div class="sheetrow"><button class="btn ghost" type="button" data-connect>Connect a wallet</button><button class="btn ghost" type="button" data-search>Search</button></div>
+</div>
+<div class="pal" id="pal" hidden>
+  <div class="palbox" role="dialog" aria-modal="true" aria-label="Search AURO">
+    <div class="palin"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M7 2h3v1h1v1h1v3h-1v1h-1v1H7V8H6V7H5V4h1V3h1zm0 1v1H6v3h1v1h3V7h1V4h-1V3zm4 6h1v1h1v1h1v1h1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z" fill="currentColor"/></svg><input id="palIn" placeholder="Search pages, rules and coins" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div>
+    <div class="palres" id="palRes" role="listbox"></div>
+  </div>
+</div>
+
+<main class="app wrap">
+  <div class="lgrid">
+    <form class="lform" id="lForm" novalidate>
+      <div class="sh"><span class="no">AU</span><span class="eb">Launch on pump.fun</span></div>
+      <h1>Launch a coin</h1>
+      <p class="lsub">Your buy goes in the same transaction as your coin. Block 0 is yours.</p>
+      <label class="drop" id="drop"><canvas id="lPrev" width="256" height="256"></canvas><span><b>Your coin's picture</b>Drop it here or click to choose. It's redrawn in your browser, so nothing hidden rides along.</span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="lImg" hidden></label>
+      <div class="f2"><label class="fld"><span>Name</span><input id="lName" maxlength="32" autocomplete="off" placeholder="Golden Hour"></label><label class="fld"><span>Ticker</span><input id="lTick" maxlength="10" autocomplete="off" spellcheck="false" placeholder="HOUR"></label></div>
+      <label class="fld"><span>One line about it</span><textarea id="lDesc" maxlength="280" rows="2" placeholder="What it is, in one line"></textarea></label>
+      <div class="f2"><label class="fld"><span>X link</span><input id="lX" placeholder="https://x.com/…" autocomplete="off"></label><label class="fld"><span>Website</span><input id="lWeb" placeholder="https://…" autocomplete="off"></label></div>
+      <div class="fld"><span>Your block-0 buy</span><div class="solin"><input id="lBuy" value="1" inputmode="decimal" aria-label="Your buy in SOL"><b>SOL</b></div><div class="chips" id="lChips"><button type="button" data-b="0.25">0.25</button><button type="button" data-b="0.5">0.5</button><button type="button" data-b="1" class="on">1</button><button type="button" data-b="2">2</button><button type="button" data-b="5">5</button></div></div>
+      <div class="vres" id="lVamp" aria-live="polite"></div>
+      <button class="btn au lg" id="lGo" type="submit">Connect a wallet</button>
+      <p class="lnote" id="lNote"></p>
+    </form>
+    <aside class="lpreview">
+      <div class="press"><span class="plbl">Your coin</span><span class="pst tag ghost" id="pState">Not checked yet</span><canvas id="pressCv"></canvas></div>
+      <div class="card ltx"><h4>What you sign</h4>
+        <div class="ix in lock"><i>1</i><span>Create <b id="txTick">$TICKER</b> on pump.fun</span><em>block 0</em></div>
+        <div class="ix in lock"><i>2</i><span>Your buy: <b id="txBuy">1 SOL</b></span><em>same transaction</em></div>
+        <div class="ix in lock"><i>3</i><span>Creator fees to the coin's vault</span><em>AURO</em></div>
+        <div class="fee"><span>Plus Solana network fees, about 0.02 SOL</span><span>One signature</span></div>
+      </div>
+      <div class="card lsplit"><h4>Every hour, your coin's pot</h4><div class="rulebar"><i></i><i></i><i></i></div><div class="rulelbl"><span><b>70%</b>Your holders</span><span><b>20%</b>You</span><span><b>10%</b>$AURO</span></div></div>
+    </aside>
+  </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="wmodal" id="wModal" hidden>
+  <div class="wbox" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <div class="wtop"><h3 id="wTitle">Connect a wallet</h3><button class="wx" id="wClose" type="button" aria-label="Close">×</button></div>
+    <div id="wList" class="wlist"></div>
+    <p class="wfoot">AURO never sees your recovery phrase. Your wallet shows every transaction before you sign.</p>
+  </div>
+</div>
+
+<script type="module" src="/js/launch.js?v=7"></script>
+</body>
+</html>

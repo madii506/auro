@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0a">
+<meta property="og:site_name" content="AURO">
+<meta property="og:image" content="/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/img/og.jpg">
+<link rel="icon" href="/favicon.ico?v=7" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/fav-16.png?v=7">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/fav-32.png?v=7">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/fav-64.png?v=7">
+<link rel="apple-touch-icon" href="/img/fav-180.png?v=7">
+<link rel="preload" href="/fonts/jersey.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/auro.css?v=7">
+
+<title>AURO</title>
+<meta name="description" content="The launchpad that pays every hour. Launch on pump.fun at block 0. Earn as a developer and as a trader, with anti-vamp and block 0 protection.">
+<meta property="og:title" content="AURO">
+<meta property="og:description" content="The launchpad that pays every hour. Earn as a developer and as a trader, with anti-vamp and block 0 protection.">
+<link rel="preload" href="/img/spin.webp" as="image">
+</head>
+<body class="home">
+<canvas id="dust" aria-hidden="true"></canvas>
+<header class="nav" id="nav">
+  <a class="brand" href="/" aria-label="AURO home"><img src="/img/fav-64.png?v=7" alt="" width="26" height="26"><span>AURO</span></a>
+  <nav class="links" aria-label="Main">
+    <a href="/#block0">Block 0</a><a href="/#hour">Every hour</a><a href="/#earn">Earn</a><a href="/#vamp">Anti-vamp</a><a href="/#compare">Compare</a><a href="/app">Coins</a><a href="/docs">Docs</a>
+  </nav>
+  <div class="nr">
+    <button class="srch" id="srch" type="button" aria-label="Search AURO" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M7 2h3v1h1v1h1v3h-1v1h-1v1H7V8H6V7H5V4h1V3h1zm0 1v1H6v3h1v1h3V7h1V4h-1V3zm4 6h1v1h1v1h1v1h1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z" fill="currentColor"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+    <a class="solchip" href="/app" title="SOL in US dollars, live from Jupiter"><i></i><span>SOL</span><b data-sol>—</b></a>
+    <a class="paychip" href="/app" title="The next payout: every hour, on the hour, UTC"><i></i><span>Payout</span><b data-cd>--:--</b></a>
+    <a class="iconbtn" id="xLink" href="#" target="_blank" rel="noopener" aria-label="AURO on X" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M12.2 1.5h2.2L9.6 7l5.6 7.5h-4.4L7.4 9.9l-3.9 4.6H1.3l5.1-5.9L1 1.5h4.5l3.1 4.1zm-.8 11.7h1.2L4.7 2.8H3.4z" fill="currentColor"/></svg></a>
+    <button class="btn ghost sm navconn" type="button" data-connect id="navConn"><i class="wdot"></i><span>Connect</span></button>
+    <a class="btn au sm navlaunch" href="/launch">Launch</a>
+    <button class="menu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
+  </div>
+  <div class="hourline" aria-hidden="true"><i></i></div>
+</header>
+<div class="sheet" id="sheet" hidden>
+  <a href="/">Home</a><a href="/#block0">Block 0</a><a href="/#hour">Every hour</a><a href="/#earn">Earn</a><a href="/#vamp">Anti-vamp</a><a href="/#compare">Compare</a><a href="/app">Coins</a><a href="/launch">Launch a coin</a><a href="/docs">Docs</a>
+  <div class="sheetrow"><button class="btn ghost" type="button" data-connect>Connect a wallet</button><button class="btn ghost" type="button" data-search>Search</button></div>
+</div>
+<div class="pal" id="pal" hidden>
+  <div class="palbox" role="dialog" aria-modal="true" aria-label="Search AURO">
+    <div class="palin"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M7 2h3v1h1v1h1v3h-1v1h-1v1H7V8H6V7H5V4h1V3h1zm0 1v1H6v3h1v1h3V7h1V4h-1V3zm4 6h1v1h1v1h1v1h1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z" fill="currentColor"/></svg><input id="palIn" placeholder="Search pages, rules and coins" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div>
+    <div class="palres" id="palRes" role="listbox"></div>
+  </div>
+</div>
+
+<main>
+  <section class="hero" id="top">
+    <div class="hl">
+      <p class="kick"><i class="dot"></i>Pays every hour · on pump.fun</p>
+      <h1 class="wm" aria-label="AURO"><span style="--i:0">A</span><span style="--i:1">U</span><span style="--i:2">R</span><span style="--i:3">O</span></h1>
+      <p class="sub">Earn as a developer and as a trader. <em>Anti-vamp and block 0 protection.</em></p>
+      <div class="ctas"><a class="btn au lg" href="/launch">Launch a coin <span>→</span></a><a class="btn ghost lg" href="/app">Open the app</a></div>
+    </div>
+    <div class="hr" id="heroR">
+      <img class="flo f1" src="/img/bar.webp" alt="" data-z="1.6" width="260" height="109">
+      <img class="flo f2" src="/img/stack.webp" alt="" data-z="1.1" width="240" height="202">
+      <img class="flo f3" src="/img/coin1.webp" alt="" data-z="2.2" width="120" height="96">
+      <img class="flo f4" src="/img/coin2.webp" alt="" data-z=".7" width="120" height="70">
+      <img class="flo f5" src="/img/spark.webp" alt="" data-z="1.4" width="64" height="64">
+      <img class="flo f6" src="/img/spark.webp" alt="" data-z=".5" width="64" height="64">
+      <div class="hourcoin" id="hourCoin" role="img" aria-label="The hour: a gold coin inside sixty minute marks that fill until the next payout"><canvas></canvas></div>
+      <div class="hcd"><b data-cd>--:--</b><span>to the next payout · UTC</span></div>
+    </div>
+    <div class="scrollcue" aria-hidden="true"><i></i></div>
+  </section>
+
+  <div class="marq" aria-hidden="true"><div class="mq" id="mq"></div></div>
+  <div class="strip" id="strip" aria-label="Live">
+    <span><i class="dot"></i>UTC <b id="sUtc">--:--:--</b></span>
+    <span>Next payout <b id="sNext">--:--</b> UTC · <b id="sLocal">--:--</b> your time</span>
+    <span>Today's payout <b id="sNum">#--</b> of 24</span>
+    <span>SOL <b data-sol>—</b></span>
+  </div>
+
+  <section class="sec" id="block0">
+    <div class="wrap split">
+      <div class="copy">
+        <div class="sh rv"><span class="no">01</span><span class="eb">Block 0</span></div>
+        <h2 class="rv">The dev buys <em>first.</em></h2>
+        <p class="rv">On AURO your coin and your buy go out in one transaction. The coin is born holding your bag, in block 0, before anyone else can touch it.</p>
+        <ul class="ticks rv"><li>One transaction, one signature</li><li>Your buy at the curve's first price</li><li>Nobody gets in ahead of you</li></ul>
+      </div>
+      <div class="stage tx rv" id="txStage">
+        <div class="txcard">
+          <div class="txh"><span>One transaction</span><b class="stamp">BLOCK 0</b></div>
+          <div class="ix"><i>1</i><span>Create the coin</span><em>pump.fun</em></div>
+          <div class="ix"><i>2</i><span>Your buy, same transaction</span><em>your wallet</em></div>
+          <div class="ix"><i>3</i><span>Creator fees to the coin's vault</span><em>AURO</em></div>
+        </div>
+        <div class="chainwrap"><div class="chain" id="chain"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="protect">
+    <div class="wrap split rev">
+      <div class="copy">
+        <div class="sh rv"><span class="no">02</span><span class="eb">Block 0 protection</span></div>
+        <h2 class="rv">Snipers don't <em>get paid.</em></h2>
+        <p class="rv">Every launch is read from the chain. Wallets that land in block 0 beside the dev, and wallets the dev funded, are marked. They can trade like anyone, but the hourly pot skips them.</p>
+        <ul class="ticks rv"><li>Block 0 buyers next to the dev: no pay</li><li>Wallets funded by the dev: no pay</li><li>Everyone after: paid by what they hold</li></ul>
+      </div>
+      <div class="stage roll rv" id="roll">
+        <div class="rh"><span>Wallet</span><span>Bought</span><span>Marked</span><span>Share of the pot</span></div>
+        <div class="rows"></div>
+        <div class="scanline"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="hour">
+    <div class="wrap">
+      <div class="sh rv"><span class="no">03</span><span class="eb">Every hour</span></div>
+      <h2 class="rv">The pot splits <em>on the hour.</em></h2>
+      <p class="lede rv">Every trade on an AURO coin pays its creator fee into that coin's pot. At :00 UTC the pot splits, and every share is ready to claim.</p>
+      <div class="potwrap rv">
+        <canvas class="potcv" id="potCv" aria-label="Trades fill the pot for an hour, then it splits seventy, twenty, ten"></canvas>
+        <div class="split3">
+          <div class="sp sp70"><b data-to="70">70%</b><span>Holders</span><p>Split by what each wallet held through the whole hour. Buy at :59 and you wait for the next one.</p></div>
+          <div class="sp sp20"><b data-to="20">20%</b><span>The dev</span><p>Paid while the dev keeps the block-0 bag. Sell some and it shrinks.</p></div>
+          <div class="sp sp10"><b data-to="10">10%</b><span>$AURO</span><p>Every coin pays the launchpad's own holders.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="sec band" id="day">
+    <div class="wrap">
+      <div class="sh rv"><span class="no">04</span><span class="eb">A day on AURO</span></div>
+      <h2 class="rv">24 paydays <em>a day.</em></h2>
+      <p class="lede rv">Not once a week, not when a team gets round to it. Every hour on the hour, every coin's pot splits. This is today, in UTC, live.</p>
+      <div class="dayg rv" id="dayG" aria-label="Today's 24 payouts"></div>
+      <div class="daynums rv"><div><b data-count="24">24</b><span>payouts a day</span></div><div><b data-count="168">168</b><span>a week</span></div><div><b data-count="8760">8,760</b><span>a year</span></div><div><b id="dayLeft">--</b><span>left today</span></div></div>
+    </div>
+  </section>
+  <section class="sec" id="earn">
+    <div class="wrap">
+      <div class="sh rv"><span class="no">05</span><span class="eb">Earn</span></div>
+      <h2 class="rv">Earn as a developer. <em>Earn as a trader.</em></h2>
+      <div class="earn">
+        <article class="ecard rv" id="devCard">
+          <b class="payroll" id="payroll">ON PAYROLL</b>
+          <header><span class="tag au">Developer</span><h3>Keep your bag.<br>Stay on payroll.</h3></header>
+          <div class="bag"><div class="bagbar"><i id="bagFill"></i><s id="bagSold"></s></div><div class="baglbl"><span>Block-0 bag held</span><b id="bagPct">100%</b></div></div>
+          <div class="seg" role="group" aria-label="What the dev does"><button type="button" data-hold="1" class="on">Hold</button><button type="button" data-hold=".5">Sell half</button><button type="button" data-hold="0">Sell all</button></div>
+          <div class="payline"><span>Dev's share of each pot</span><b class="au" id="devShare">20%</b></div>
+          <div class="payline"><span>Moves to holders</span><b id="devFwd">0%</b></div>
+          <label class="rng"><span>Coin volume a day</span><b id="devVolV">$250K</b><input type="range" id="devVol" min="0" max="100" value="45"></label>
+          <div class="out"><span>You earn an hour</span><b id="devHr">—</b><em id="devDay">—</em></div>
+        </article>
+        <article class="ecard rv" id="trCard" style="--d:.1s">
+          <header><span class="tag">Trader</span><h3>Hold the coin.<br>Claim every hour.</h3></header>
+          <label class="rng"><span>Coin volume a day</span><b id="trVolV">$250K</b><input type="range" id="trVol" min="0" max="100" value="45"></label>
+          <label class="rng"><span>Your share of the holders' tokens</span><b id="trBagV">1%</b><input type="range" id="trBag" min="0" max="100" value="40"></label>
+          <div class="stackviz" id="stackViz"><span class="hrs" id="stackHrs">Hour 0</span></div>
+          <div class="out"><span>You earn an hour</span><b id="trHr">—</b><em id="trDay">—</em></div>
+          <p class="fine">At a creator fee of <input id="feeRate" value="0.30" inputmode="decimal" aria-label="Creator fee in percent">% of volume. pump.fun sets the rate.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="vamp">
+    <div class="wrap split">
+      <div class="copy">
+        <div class="sh rv"><span class="no">06</span><span class="eb">Anti-vamp</span></div>
+        <h2 class="rv">No <em>copies.</em></h2>
+        <p class="rv">A vamp launches a copy of a coin that's already running, with the same ticker, name or picture, to drain its buyers. AURO checks every launch before you sign and refuses copies, lookalikes included: $G0LD is $GOLD.</p>
+        <form class="vcheck rv" id="vForm" autocomplete="off"><input id="vIn" placeholder="Check a ticker" maxlength="10" spellcheck="false" aria-label="Ticker to check"><button class="btn au" type="submit">Check</button></form>
+        <div class="vres" id="vRes" aria-live="polite"></div>
+      </div>
+      <div class="stage belt rv" id="belt"><div class="lane"></div><div class="gatelbl">The touchstone</div><div class="gate"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="compare">
+    <div class="wrap">
+      <div class="sh rv"><span class="no">07</span><span class="eb">Compare</span></div>
+      <h2 class="rv">A normal launch, <em>and AURO.</em></h2>
+      <div class="cmp rv" id="cmp" role="table" aria-label="A normal pump.fun launch next to an AURO launch">
+        <div class="cr ch" role="row"><span role="columnheader"></span><span role="columnheader">A normal launch</span><span role="columnheader"><img src="/img/fav-32.png" alt="" width="20" height="20">AURO</span></div>
+        <div class="cr" role="row"><span role="rowheader">Who buys first</span><span>Whoever lands first, often a bot</span><span>You. Your buy is in the creating transaction</span></div>
+        <div class="cr" role="row"><span role="rowheader">Creator fees</span><span>All to the creator's wallet</span><span>70% holders, 20% dev, 10% $AURO</span></div>
+        <div class="cr" role="row"><span role="rowheader">Holders earn</span><span>Nothing from fees</span><span>A share of the pot, every hour</span></div>
+        <div class="cr" role="row"><span role="rowheader">Block 0 snipers</span><span>A free ride</span><span>Marked, never paid from the pot</span></div>
+        <div class="cr" role="row"><span role="rowheader">The dev sells</span><span>Costs the dev nothing</span><span>The dev's pay moves to holders</span></div>
+        <div class="cr" role="row"><span role="rowheader">Copies</span><span>Anyone can launch one</span><span>Refused before anyone signs</span></div>
+        <div class="cr" role="row"><span role="rowheader">Proof</span><span>Trust the creator</span><span>A public vault and an hourly payslip</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="life">
+    <div class="wrap">
+      <div class="sh rv"><span class="no">08</span><span class="eb">A coin's life</span></div>
+      <h2 class="rv">It keeps paying <em>after it graduates.</em></h2>
+      <p class="lede rv">pump.fun keeps paying creator fees when a coin moves to PumpSwap, so the hourly split keeps running from block 0 to wherever the coin goes.</p>
+      <div class="life rv" id="lifeT">
+        <div class="ltrack"><i id="lifeFill"></i></div>
+        <img class="lcoin" id="lifeCoin" src="/img/coin0.webp" alt="" width="120" height="120">
+        <div class="lstops">
+          <div class="ls"><b>Block 0</b><span>You create the coin and buy first, in one transaction.</span></div>
+          <div class="ls"><b>The curve</b><span>It trades on pump.fun's bonding curve. Every hour, the pot splits.</span></div>
+          <div class="ls"><b>Graduation</b><span>The curve fills and the coin moves to PumpSwap.</span></div>
+          <div class="ls"><b>PumpSwap</b><span>Trading goes on, creator fees go on, the hourly pay goes on.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="proof">
+    <div class="wrap split rev">
+      <div class="copy">
+        <div class="sh rv"><span class="no">09</span><span class="eb">Proof</span></div>
+        <h2 class="rv">Every hour leaves <em>a payslip.</em></h2>
+        <p class="rv">Each payout writes a memo on Solana for every coin: the hour, the pot, and what went to holders, the dev and $AURO. Every coin's vault is a public wallet you can open on Solscan.</p>
+        <ul class="ticks rv"><li>One vault per coin, on Solscan</li><li>One memo per coin per hour</li><li>Claims are plain transfers you can trace</li></ul>
+      </div>
+      <div class="rv"><div class="slip" id="slip">
+        <div class="slip-h"><span>PAYSLIP</span><b>ONE COIN · ONE HOUR</b></div>
+        <div class="memo" id="memo"></div>
+        <dl>
+          <dt>HOUR</dt><dd>The UTC hour this pot covers</dd>
+          <dt>MINT</dt><dd>The coin the fees came from</dd>
+          <dt>POT</dt><dd>Creator fees collected that hour</dd>
+          <dt>HOLDERS</dt><dd>70%, split by what each wallet held</dd>
+          <dt>DEV</dt><dd>Up to 20%, by how much of the bag the dev kept</dd>
+          <dt>AURO</dt><dd>10%, to $AURO holders</dd>
+        </dl>
+        <div class="total"><span>EVERY HOUR</span><span>:00 UTC</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="sec band" id="live">
+    <div class="wrap">
+      <div class="livehead">
+        <div><div class="sh rv"><span class="no">10</span><span class="eb">Live</span></div><h2 class="rv">On AURO <em>now.</em></h2></div>
+        <div class="mini rv"><div class="minihost" id="miniRing" aria-hidden="true"><canvas></canvas></div><div><b data-cd>--:--</b><span>to the next payout</span></div></div>
+      </div>
+      <div class="board" id="board"></div>
+    </div>
+  </section>
+
+  <section class="close" id="close">
+    <canvas id="rain" aria-hidden="true"></canvas>
+    <div class="in">
+      <h2 class="rv">AURO</h2>
+      <p class="rv">Launch at block 0. Get paid every hour.</p>
+      <div class="ctas rv" style="opacity:1;animation:none"><a class="btn au lg" href="/launch">Launch a coin <span>→</span></a><a class="btn ghost lg" href="/docs">Read the docs</a></div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="wmodal" id="wModal" hidden>
+  <div class="wbox" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <div class="wtop"><h3 id="wTitle">Connect a wallet</h3><button class="wx" id="wClose" type="button" aria-label="Close">×</button></div>
+    <div id="wList" class="wlist"></div>
+    <p class="wfoot">AURO never sees your recovery phrase. Your wallet shows every transaction before you sign.</p>
+  </div>
+</div>
+
+<script type="module" src="/js/home.js?v=7"></script>
+</body>
+</html>
