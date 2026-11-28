@@ -9,7 +9,8 @@ const FR = 36, COLS = 6, CELL = 300;
 
 export function hourCoin(host, o = {}) {
   const cv = host.querySelector('canvas'); if (!cv) return null;
-  const opt = Object.assign({ coin: 1, labels: true, glints: true, scale: 1.2, intro: false }, o);
+  const opt = Object.assign({ coin: 1, labels: true, glints: true, scale: 1.2, intro: false, orbit: 0 }, o);
+  let orbA = 0;
   const parts = []; let speed = 1, phase = 0, lastT = 0, vis = true, glints = [], born = 0;
   const burst = (n = 46) => {
     for (let i = 0; i < n; i++) {
@@ -58,6 +59,16 @@ export function hourCoin(host, o = {}) {
     }
     // the coin, turning; faster for a moment after a payout
     speed += (1 - speed) * Math.min(1, dt * 1.4); phase += dt * 12 * speed;
+    // coins on a tilted orbit: the far half is drawn before the big coin, the near half after
+    orbA += dt * .55;
+    const orbit = front => { if (!opt.orbit) return; for (let i = 0; i < opt.orbit; i++) {
+      const a = orbA + i / opt.orbit * Math.PI * 2, dz = Math.sin(a); if ((dz >= 0) !== front) continue;
+      const im = bits[i % 3]; if (!im.complete || !im.naturalWidth) continue;
+      const k = .62 + .38 * (dz + 1) / 2, rx = S * .6, ry = S * .17, tl = -.32, ox = Math.cos(a) * rx, oy = dz * ry;
+      const x = cx + ox * Math.cos(tl) - oy * Math.sin(tl), y = cy + ox * Math.sin(tl) + oy * Math.cos(tl), sz = S * .085 * k * Math.min(1, drop * 1.4);
+      c.globalAlpha = (.45 + .55 * (dz + 1) / 2) * Math.min(1, drop * 2); c.save(); c.translate(x, y); c.rotate(a * .6);
+      c.drawImage(im, -sz / 2, -sz / 2 * im.naturalHeight / im.naturalWidth, sz, sz * im.naturalHeight / im.naturalWidth); c.restore(); c.globalAlpha = 1; } };
+    orbit(false);
     if (opt.coin && sheet.complete && sheet.naturalWidth) {
       const bk = 1.70158, e = drop >= 1 ? 1 : 1 + (bk + 1) * Math.pow(drop - 1, 3) + bk * Math.pow(drop - 1, 2);   // drops in with a little bounce
       const f = Math.floor(phase) % FR, sz = S * .64 * opt.coin * Math.max(0, e), dy = (1 - Math.min(1, drop * 1.3)) * -S * .35;
@@ -65,6 +76,7 @@ export function hourCoin(host, o = {}) {
       if (sz > 1) c.drawImage(sheet, (f % COLS) * CELL, Math.floor(f / COLS) * CELL, CELL, CELL, cx - sz / 2, cy - sz / 2 + dy, sz, sz);
       c.globalAlpha = 1;
     }
+    orbit(true);
     // payout burst
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i]; p.t += dt; if (p.t > p.life) { parts.splice(i, 1); continue; }

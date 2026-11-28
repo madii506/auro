@@ -5,7 +5,7 @@ import { hourCoin } from './hour.js';
 
 import { gate } from './gate.js';
 boot();
-const heroCoin = hourCoin($('#hourCoin'), { intro: true });
+const heroCoin = hourCoin($('#hourCoin'), { intro: true, orbit: 7 });
 gate(() => { heroCoin && heroCoin.restart(); dispatchEvent(new Event('auro:enter')); });
 const mini = $('#miniRing'); if (mini) hourCoin(mini, { coin: .9, labels: false, glints: false, scale: 1.05 });
 
@@ -388,4 +388,64 @@ if (!reduced) {
   let raf = 0;
   const upd = () => { raf = 0; const vh = innerHeight; for (const it of items) { const r = it.sec.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue; const k = (r.top + r.height / 2 - vh / 2); it.el.style.transform = `translateY(${(k * it.sp).toFixed(1)}px) rotate(${(it.r + k * .03).toFixed(1)}deg)`; } };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); upd();
+}
+
+// =================== round 5 ===================
+// the pinned story: scroll and an hour plays out around the coin
+{
+  const story = $('#story'), cv = $('#storyCv'), steps = $$('#story .st'), bar = $('#sBar');
+  if (story && cv) {
+    const sheet = new Image(); sheet.src = '/img/spin.webp';
+    const bits = ['/img/coin1.webp', '/img/coin2.webp', '/img/coin0.webp'].map(s => { const i = new Image(); i.src = s; return i; });
+    const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+    let p = 0, target = 0, parts = [], armed = true, step = -1, last = 0, vis = false, raf = 0;
+    const measure = () => { const nav = ($('#nav') || {}).offsetHeight || 64, r = story.getBoundingClientRect(), span = story.offsetHeight - (innerHeight - nav); target = clamp((nav - r.top) / span); };
+    addEventListener('scroll', measure, { passive: true }); addEventListener('resize', measure); measure();
+    new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !raf) raf = requestAnimationFrame(draw); }, { rootMargin: '100px' }).observe(story);
+    function draw(T) {
+      raf = vis ? requestAnimationFrame(draw) : 0; if (!vis) return;
+      const dt = Math.min(.05, last ? (T - last) / 1000 : .016); last = T;
+      p += (target - p) * Math.min(1, dt * 7);
+      const [c, w, h] = fit(cv, 2); c.clearRect(0, 0, w, h);
+      const S = Math.min(w, h) * .94, cx = w / 2, cy = h / 2, ro = S * .46, px = Math.max(2, Math.round(S * .013));
+      // the hour: marks light up as the story runs
+      const lit = Math.min(60, Math.floor(p / .78 * 60));
+      for (let m = 0; m < 60; m++) { const a = m / 60 * Math.PI * 2, big = m % 5 === 0, n = big ? 4 : 3;
+        c.save(); c.translate(cx, cy); c.rotate(a); c.fillStyle = m < lit ? (big ? '#ffe39a' : '#f6c453') : m === lit ? '#fff4d6' : (big ? 'rgba(244,236,218,.2)' : 'rgba(244,236,218,.1)');
+        for (let k = 0; k < n; k++) c.fillRect(-px / 2, -ro + k * (px + 1), px, px); c.restore(); }
+      // trades pour in from both sides while the pot fills; snipers bounce off the ring
+      if (p > .22 && p < .8 && Math.random() < .7) for (let k = 0; k < 2; k++) { const side = Math.random() < .5 ? -1 : 1; parts.push({ x: cx + side * w * .55, y: cy + (Math.random() - .5) * h * .8, tx: cx + (Math.random() - .5) * S * .2, ty: cy + (Math.random() - .5) * S * .2, k: 0, sp: .9 + Math.random() * .6, kind: 'in' }); }
+      if (p > .55 && p < .8 && Math.random() < .12) { const a = Math.random() * Math.PI * 2; parts.push({ x: cx + Math.cos(a) * S * .75, y: cy + Math.sin(a) * S * .75, a, k: 0, sp: 1, kind: 'red' }); }
+      // the coin turns twice over the hour, and grows a little as the pot fills
+      const f = Math.floor(p * 72) % 36, sz = S * (.5 + p * .1);
+      if (sheet.complete && sheet.naturalWidth) c.drawImage(sheet, (f % 6) * 300, Math.floor(f / 6) * 300, 300, 300, cx - sz / 2, cy - sz / 2, sz, sz);
+      // payday: it bursts once you scroll past :59, and arms again if you scroll back
+      if (p > .8 && armed) { armed = false; for (let i = 0; i < 80; i++) { const a = Math.random() * Math.PI * 2, v = .35 + Math.random() * .8; parts.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .3, r: Math.random() * 6, vr: (Math.random() - .5) * 9, t: 0, life: 1.4 + Math.random(), img: Math.random() < .6 ? bits[i % 3] : null, kind: 'out' }); } }
+      if (p < .74) armed = true;
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const q = parts[i];
+        if (q.kind === 'in') { q.k += dt * q.sp * 1.4; if (q.k >= 1) { parts.splice(i, 1); continue; } const e = q.k * q.k; c.fillStyle = Math.random() < .7 ? '#f6c453' : '#ffe39a'; c.fillRect(q.x + (q.tx - q.x) * e | 0, q.y + (q.ty - q.y) * e - Math.sin(q.k * Math.PI) * 30 | 0, px + 1, px + 1); }
+        else if (q.kind === 'red') { q.k += dt * 1.1; if (q.k >= 1) { parts.splice(i, 1); continue; } const d = q.k < .5 ? .75 - q.k * .6 : .45 + (q.k - .5) * 1.2, x = cx + Math.cos(q.a) * S * d, y = cy + Math.sin(q.a) * S * d; c.fillStyle = `rgba(236,91,67,${(1 - q.k).toFixed(2)})`; c.fillRect(x | 0, y | 0, px + 2, px + 2); }
+        else { q.t += dt; if (q.t > q.life) { parts.splice(i, 1); continue; } q.x += q.vx * dt * S * .8; q.y += q.vy * dt * S * .8; q.vy += dt * 1.1; q.r += q.vr * dt;
+          c.save(); c.globalAlpha = 1 - Math.max(0, (q.t - q.life * .6) / (q.life * .4)); c.translate(q.x, q.y); c.rotate(q.r);
+          if (q.img && q.img.complete && q.img.naturalWidth) { const s2 = S * .07; c.drawImage(q.img, -s2 / 2, -s2 / 2, s2, s2 * q.img.naturalHeight / q.img.naturalWidth); } else { c.fillStyle = '#ffe39a'; c.fillRect(-px, -px, px * 2, px * 2); }
+          c.restore(); }
+      }
+      if (parts.length > 900) parts.splice(0, parts.length - 900);
+      // the minute, under the coin
+      c.font = `${Math.round(S * .075)}px Jersey, sans-serif`; c.textAlign = 'center'; c.fillStyle = 'rgba(244,236,218,.85)';
+      c.fillText(p >= .8 ? ':00' : ':' + String(Math.min(59, Math.floor(p / .8 * 60))).padStart(2, '0'), cx, cy + ro + S * .09);
+      const s = p < .22 ? 0 : p < .55 ? 1 : p < .8 ? 2 : 3;
+      if (s !== step) { step = s; steps.forEach((el, i) => { el.classList.toggle('on', i === s); el.classList.toggle('past', i < s); }); }
+      if (bar) bar.style.width = (p * 100).toFixed(1) + '%';
+    }
+  }
+}
+
+// the gold band: numbers roll in like a slot machine
+{
+  const rolls = $$('.slot');
+  rolls.forEach(el => { const to = el.dataset.to; el.innerHTML = [...to].map(ch => `<span class="dg">${Array.from({ length: 20 }, (_, i) => `<i>${i % 10}</i>`).join('')}<i>${ch}</i></span>`).join(''); el.setAttribute('aria-label', Number(to).toLocaleString('en-US')); });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); $$('.dg', e.target).forEach((d, i) => { d.style.transitionDelay = (i * .12) + 's'; d.style.transform = 'translateY(-16em)'; }); }), { threshold: .4 });
+  rolls.forEach(r => io.observe(r));
 }
