@@ -449,3 +449,56 @@ if (!reduced) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); $$('.dg', e.target).forEach((d, i) => { d.style.transitionDelay = (i * .12) + 's'; d.style.transform = 'translateY(-16em)'; }); }), { threshold: .4 });
   rolls.forEach(r => io.observe(r));
 }
+
+// =================== round 6: a living background ===================
+// A field of gold pixels behind the whole page. Slow waves of light roll through it and move with your scroll,
+// the field lights up around the pointer, single grains flash at random, and a few coins drift down through it.
+(() => {
+  const cv = document.createElement('canvas'); cv.id = 'field'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
+  const c = cv.getContext('2d'), coins = ['/img/coin0.webp', '/img/coin1.webp', '/img/coin2.webp'].map(s => { const i = new Image(); i.src = s; return i; });
+  let w = 0, h = 0, d = 1, gap = 22, cols = 0, rows = 0, mx = -9999, my = -9999, pmx = -9999, pmy = -9999, run = !document.hidden, last = 0, flash = [], drops = [], nextDrop = 0;
+  const B = 12, buckets = Array.from({ length: B }, () => []);
+  const size = () => { d = Math.min(1.5, devicePixelRatio || 1); w = innerWidth; h = innerHeight; gap = w < 700 ? 24 : 22; cols = Math.ceil(w / gap) + 1; rows = Math.ceil(h / gap) + 2; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  size(); addEventListener('resize', size);
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  document.addEventListener('pointerleave', () => { mx = my = -9999; });
+  document.addEventListener('visibilitychange', () => { run = !document.hidden; if (run) requestAnimationFrame(loop); });
+  function loop(T) {
+    if (!run) return; if (!reduced) requestAnimationFrame(loop);
+    if (T - last < 40 && !reduced) return; const dt = Math.min(.1, last ? (T - last) / 1000 : .04); last = T;
+    const t = T / 1000, sy = scrollY * .4, off = sy % gap, sweep = ((t % 7.5) / 5) * (w * .7 + h * .3 + 700) - 350;
+    pmx += (mx - pmx) * .25; pmy += (my - pmy) * .25;
+    c.clearRect(0, 0, w, h); buckets.forEach(b => b.length = 0);
+    for (let j = 0; j < rows; j++) {
+      const y = j * gap - off, Y = y + sy;
+      for (let i = 0; i < cols; i++) {
+        const x = i * gap + (j & 1 ? gap / 2 : 0);
+        // two travelling waves and a slow diagonal swell: bright bands of gold that roll across the page
+        let v = Math.sin(x * .0105 + t * .7) * Math.cos(Y * .0085 - t * .55) + Math.sin((x + Y) * .0055 - t * .85) * .9 + Math.sin(Y * .02 + x * .004 + t * 1.6) * .25;
+        v = (v + 2.15) / 4.3; let b = .055 + .68 * Math.pow(Math.max(0, v), 2.6);
+        const q = x * .7 + y * .3 - sweep; if (q > -260 && q < 260) b += .45 * Math.exp(-(q * q) / 16200);   // a light that sweeps the grid
+        const dx = x - pmx, dy = y - pmy, dd = dx * dx + dy * dy;
+        if (dd < 40000) { const k = 1 - Math.sqrt(dd) / 200; b += .6 * k * k; }
+        if (b < .035) continue;
+        buckets[Math.min(B - 1, Math.floor(b * B / .75))].push(x, y);
+      }
+    }
+    for (let k = 0; k < B; k++) {
+      const arr = buckets[k]; if (!arr.length) continue; const a = (k + .5) / B * .75, s = a > .45 ? 3 : 2;
+      c.fillStyle = `rgba(246,196,83,${a.toFixed(3)})`; c.beginPath();
+      for (let n = 0; n < arr.length; n += 2) c.rect(arr[n] - s / 2, arr[n + 1] - s / 2, s, s); c.fill();
+    }
+    // churn: single grains flash white-gold for a moment
+    if (!reduced) for (let n = 0; n < 5; n++) if (Math.random() < .6) flash.push({ x: (Math.random() * cols | 0) * gap, y: (Math.random() * rows | 0) * gap - off, t: 0 });
+    flash = flash.filter(f => (f.t += dt) < .45);
+    for (const f of flash) { const k = Math.sin(f.t / .45 * Math.PI); c.fillStyle = `rgba(255,240,200,${(k * .85).toFixed(2)})`; c.fillRect(f.x - 1.5, f.y - 1.5, 3, 3); if (k > .7) { c.fillRect(f.x - 4, f.y - .5, 8, 1); c.fillRect(f.x - .5, f.y - 4, 1, 8); } }
+    // a few coins drifting down through the field
+    if (!reduced && t > nextDrop && drops.length < 9) { nextDrop = t + .9 + Math.random() * 1.4; drops.push({ x: Math.random() * w, y: -40, v: 22 + Math.random() * 40, sw: Math.random() * 6.28, r: Math.random() * 6, vr: (Math.random() - .5) * 1.6, s: 16 + Math.random() * 26, img: coins[Math.random() * 3 | 0], a: .22 + Math.random() * .25 }); }
+    drops = drops.filter(q => q.y < h + 60);
+    for (const q of drops) {
+      q.y += q.v * dt; q.sw += dt; q.r += q.vr * dt; if (!q.img.complete || !q.img.naturalWidth) continue;
+      const ar = q.img.naturalHeight / q.img.naturalWidth; c.save(); c.globalAlpha = q.a; c.translate(q.x + Math.sin(q.sw) * 14, q.y); c.rotate(q.r); c.drawImage(q.img, -q.s / 2, -q.s * ar / 2, q.s, q.s * ar); c.restore();
+    }
+  }
+  requestAnimationFrame(loop);
+})();

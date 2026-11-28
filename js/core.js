@@ -64,12 +64,13 @@ function dust() {
   const spark = any => ({ x: Math.random() * w, y: any ? Math.random() * h : h + 10, v: 6 + Math.random() * 22, s: Math.random() < .12 ? 3 : 2, a: .08 + Math.random() * .32, f: Math.random() * 6, k: Math.random() < .08 });
   size(); addEventListener('resize', size);
   document.addEventListener('visibilitychange', () => { run = !document.hidden; if (run) requestAnimationFrame(loop); });
-  const T = [], trail = () => ({ x: Math.round(Math.random() * w / 6) * 6, y: -Math.random() * h, v: 40 + Math.random() * 120, n: 5 + (Math.random() * 12 | 0), a: .08 + Math.random() * .16 });
+  const boost = document.body.classList.contains('home') ? 1.7 : 1;      // the home page runs hotter
+  const T = [], trail = () => ({ x: Math.round(Math.random() * w / 6) * 6, y: -Math.random() * h, v: 40 + Math.random() * 140, n: 5 + (Math.random() * 14 | 0), a: (.08 + Math.random() * .16) * boost });
   function loop(t) {
     if (!run) return; requestAnimationFrame(loop);
     if (t - last < 41) return; const dt = Math.min(.1, (t - last) / 1000); last = t;
     c.clearRect(0, 0, w, h);
-    while (T.length < Math.round(Math.min(18, w / 90))) T.push(trail());
+    while (T.length < Math.round(Math.min(18 * boost, w / 90 * boost))) T.push(trail());
     for (const r of T) {                                                 // trails: a bright head, a fading tail
       r.y += r.v * dt; if (r.y - r.n * 7 > h) Object.assign(r, trail(), { y: -10 });
       for (let k = 0; k < r.n; k++) { const y = Math.round(r.y - k * 7); if (y < -4 || y > h + 4) continue; const al = r.a * (1 - k / r.n) * (k === 0 ? 2.2 : 1) * (Math.random() < .04 ? .2 : 1);
